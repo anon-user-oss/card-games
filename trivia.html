@@ -68,6 +68,10 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}
 td{padding:6px 0;border-top:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:700}
 .menu{display:inline-block;color:var(--muted);text-decoration:none;font-size:.9rem;padding:14px 16px 0}
+.ctrl{display:flex;gap:6px;margin:4px 0 10px}
+.ctrl button,.ctrl select{flex:1;min-width:0;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.ctrl select{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 </style>
 </head>
@@ -248,10 +252,20 @@ function board(){
   return '<div class="board">' + S.teams.map((t,i) =>
     `<div class="chip c${i}"><span>${esc(t.name)}</span><b>${total(i)}</b></div>`).join('') + '</div>';
 }
-function quitBtn(){
-  return S.askQuit
-    ? '<span class="row"><button class="btn sm" data-act="quityes">Yes, quit</button><button class="btn ghost sm" data-act="quitno">Keep playing</button></span>'
-    : '<button class="btn ghost sm" data-act="quit">Quit</button>';
+function ctrlBar(){
+  if(S.askRestart){
+    return `<div class="card"><b>What would you like to do?</b>
+      <button class="btn" data-act="redo">Redo this round</button>
+      <button class="btn" data-act="restart">Restart the whole game</button>
+      <button class="btn ghost" data-act="cancel">Cancel</button></div>`;
+  }
+  const canBack = !(S.screen === 'intro' && S.round === 0);
+  const canFwd = S.screen !== 'final';
+  return `<div class="ctrl">
+    <button data-act="back" ${canBack?'':'disabled'}>&larr; Back</button>
+    <button data-act="skip" ${canFwd?'':'disabled'}>Skip &rarr;</button>
+    <select data-jump aria-label="Jump to round">${Array.from({length:10}, (_, r) => `<option value="${r}" ${r===S.round?'selected':''}>Round ${r+1}</option>`).join('')}</select>
+    <button data-act="ask">Reset</button></div>`;
 }
 function toggleRow(k, label, desc){
   return `<div class="toggle"><div><b>${label}</b><div class="muted small">${desc}</div></div>
@@ -288,7 +302,7 @@ function viewSetup(){
 
 function viewIntro(){
   const r = S.round, p = ptsFor(r);
-  let h = `<div class="top"><span class="tag">Round ${r+1} of 10</span>${quitBtn()}</div>${board()}
+  let h = `${ctrlBar()}<div class="top"><span class="tag">Round ${r+1} of 10</span></div>${board()}
   <div class="card"><div class="muted small">${levelFor(r).toUpperCase()}</div>
     <div class="big">Round ${r+1}</div>
     <p>${p} point${p>1?'s':''} per question. Get all 10 right for a +3 bonus.</p>
@@ -310,7 +324,7 @@ function viewQuestion(){
   let dots = '<div class="dots">';
   for(let k = 0; k < 10; k++) dots += `<i class="${k < S.q || (k === S.q && S.revealed) ? 'done' : ''}"></i>`;
   dots += '</div>';
-  let h = `<div class="top"><span class="tag amber">Round ${r+1} · Q${S.q+1}/10</span><span class="tag">${p} pt${p>1?'s':''} · #${n}</span></div>${board()}${dots}
+  let h = `${ctrlBar()}<div class="top"><span class="tag amber">Round ${r+1} · Q${S.q+1}/10</span><span class="tag">${p} pt${p>1?'s':''} · #${n}</span></div>${board()}${dots}
   <div class="card"><div class="qtext">${esc(q)}</div>`;
   if(S.timer && !S.revealed) h += `<div class="timer"><div id="tbar"></div></div><div class="muted small" id="ttxt" style="margin-top:4px">30s</div>`;
   h += `</div>`;
@@ -335,7 +349,7 @@ function viewQuestion(){
 
 function viewSummary(){
   const r = S.round;
-  let h = `<div class="top"><span class="tag amber">Round ${r+1} complete</span>${quitBtn()}</div>`;
+  let h = `${ctrlBar()}<div class="top"><span class="tag amber">Round ${r+1} complete</span></div>`;
   S.teams.forEach((t,i) => {
     const s = roundStats(i, r);
     h += `<div class="card c${i}"><div class="row spread"><h2 style="margin:0">${esc(t.name)}</h2><div class="big">${total(i)}</div></div>
@@ -355,7 +369,7 @@ function viewSummary(){
 function viewFinal(){
   const rows = S.teams.map((t,i) => ({i, name:t.name, score:total(i)})).sort((a,b) => b.score - a.score);
   const tie = rows.length > 1 && rows[0].score === rows[1].score;
-  let h = `<h1>Final results</h1>`;
+  let h = `${ctrlBar()}<h1>Final results</h1>`;
   h += `<div class="card"><div class="muted small">${tie ? 'TIE FOR FIRST' : (rows.length>1 ? 'WINNER' : 'YOUR RESULT')}</div>
     <div class="big">${tie ? rows.filter(x => x.score === rows[0].score).map(x => esc(x.name)).join(' & ') : esc(rows[0].name)}</div>
     <p>${rows[0].score} points · ${rankFor(rows[0].score)}</p>
@@ -384,7 +398,7 @@ function render(scroll){
 function act(a, el){
   const i = +el.dataset.i, v = +el.dataset.v;
   const n = S.round*10 + S.q + 1;
-  if(a !== 'quit') S.askQuit = false;
+  if(a !== 'ask') S.askRestart = false;
   switch(a){
     case 'teams': S.nTeams = v; render(false); return;
     case 'toggle': S[el.dataset.k] = !S[el.dataset.k]; render(false); return;
@@ -406,20 +420,49 @@ function act(a, el){
       if(S.round < 9){ S.round++; S.screen = 'intro'; } else { S.screen = 'final'; }
       render(); return;
     case 'again': { const names = S.names; try{ localStorage.removeItem(KEY); }catch(e){} S = fresh(names); render(); return; }
-    case 'quit': S.askQuit = true; render(false); return;
-    case 'quitno': S.askQuit = false; render(false); return;
-    case 'quityes': { const names = S.names; try{ localStorage.removeItem(KEY); }catch(e){} S = fresh(names); render(); return; }
+    case 'ask': S.askRestart = true; render(false); return;
+    case 'cancel': render(false); return;
+    case 'redo':
+      for(let k = S.round*10 + 1; k <= S.round*10 + 10; k++) delete S.marks[k];
+      S.dd = S.dd.map(x => x === S.round ? -1 : x);
+      S.screen = 'intro'; S.q = 0; S.revealed = false; render(); return;
+    case 'restart': { const names = S.names; try{ localStorage.removeItem(KEY); }catch(e){} S = fresh(names); render(); return; }
+    case 'back':
+      if(S.screen === 'question'){
+        if(S.revealed) S.revealed = false;
+        else if(S.q > 0){ S.q--; S.revealed = true; }
+        else S.screen = 'intro';
+      } else if(S.screen === 'intro'){ if(S.round > 0){ S.round--; S.screen = 'summary'; } }
+      else if(S.screen === 'summary'){ S.screen = 'question'; S.q = 9; S.revealed = true; }
+      else if(S.screen === 'final'){ S.screen = 'summary'; S.round = 9; }
+      render(); return;
+    case 'skip':
+      if(S.screen === 'question'){
+        if(S.q < 9){ S.q++; S.revealed = false; } else S.screen = 'summary';
+      } else if(S.screen === 'intro'){ S.screen = 'question'; S.q = 0; S.revealed = false; }
+      else if(S.screen === 'summary'){ if(S.round < 9){ S.round++; S.screen = 'intro'; } else S.screen = 'final'; }
+      render(); return;
   }
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if(el && !el.disabled) act(el.dataset.act, el);
 });
+document.addEventListener('change', e => {
+  if(e.target.dataset && e.target.dataset.jump !== undefined){
+    S.round = +e.target.value; S.screen = 'intro'; S.q = 0; S.revealed = false; S.askRestart = false; render();
+  }
+});
 document.addEventListener('input', e => {
   if(e.target.dataset && e.target.dataset.name !== undefined) S.names[+e.target.dataset.name] = e.target.value;
 });
 document.addEventListener('keydown', e => {
-  if(e.target.tagName === 'INPUT') return;
+  if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+    const bb = document.querySelector(e.key === 'ArrowLeft' ? '[data-act=back]' : '[data-act=skip]');
+    if(bb && !bb.disabled){ e.preventDefault(); bb.click(); }
+    return;
+  }
   if(e.target.classList && e.target.classList.contains('sw') && (e.key === 'Enter' || e.key === ' ')){
     e.preventDefault(); act('toggle', e.target); return;
   }
