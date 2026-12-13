@@ -2031,9 +2031,10 @@ body::before { filter: brightness(var(--dimf, 1)); }
 
   /* ---------- Roulette (European, single zero) ---------- */
   var RL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
-  var RL_MEGA = 1000000, RL_STEP = Math.PI * 2 / 37, RL_RED = {}, RL_EVEN_MONEY = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 };
+  var BIG_CHIPS = [1000000, 5000000, 10000000], RL_STEP = Math.PI * 2 / 37, RL_RED = {}, RL_EVEN_MONEY = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 };
   [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36].forEach(function (n) { RL_RED[n] = 1; });
-  var rl = { mega: false, bets: {}, stack: [], last: null, busy: false, angle: 0, ball: -1, hist: [], hit: -1, msg: '', cls: '', big: '', bigCls: '', sig: '' };
+  var rlBet = BIG_CHIPS[0];
+  var rl = { bets: {}, stack: [], last: null, busy: false, angle: 0, ball: -1, hist: [], hit: -1, msg: '', cls: '', big: '', bigCls: '', sig: '' };
   try { var rh0 = JSON.parse(localStorage.getItem('pocket-bj-rl')); if (rh0 && rh0.length) rl.hist = rh0.slice(-40); } catch (e) {}
   function rlCol(n) { return n === 0 ? 'g' : RL_RED[n] ? 'r' : 'k'; }
   function rlWins(k, n) {
@@ -2088,7 +2089,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   window.addEventListener('resize', function () { if (game === 'rl') rlLayoutCorners(); });
   function rlPlace(k) {
     if (rl.busy || (phase !== 'bet' && phase !== 'done')) return;
-    var v = rl.mega ? RL_MEGA : bet; if (!rl.mega && CHIPS.indexOf(v) < 0) v = bestChip();
+    var v = rlBet;
     if (rlTotal() + v > bank) { rl.msg = 'Not enough chips for another $' + v + '.'; rl.cls = 'lose'; render(); return; }
     rl.bets[k] = (rl.bets[k] || 0) + v; rl.stack.push([k, v]); rl.hit = -1; rl.msg = ''; rl.cls = '';
     render();
@@ -2134,9 +2135,9 @@ body::before { filter: brightness(var(--dimf, 1)); }
   function renderRl() {
     var betting = (phase === 'bet' || phase === 'done') && !rl.busy;
     if (!rl.busy && rlTotal() > bank) { rl.bets = {}; rl.stack = []; }
-    if (rl.mega && bank < RL_MEGA) rl.mega = false;
-    var tot = rlTotal(), box = $('rChips'), sg = CHIPS.join(',') + ',M';
-    $('rSub').textContent = rl.busy ? 'No more bets…' : 'Pick a chip, tap the board to place it, then spin.' + (wheelFav() ? ' Debt odds: a zero returns half of your even-money bets.' : '');
+    if (rlBet > bank) { var rb = BIG_CHIPS.filter(function (c) { return c <= bank; }); rlBet = rb.length ? rb[rb.length - 1] : BIG_CHIPS[0]; }
+    var tot = rlTotal(), box = $('rChips'), sg = BIG_CHIPS.join(',');
+    $('rSub').textContent = rl.busy ? 'No more bets…' : (bank < BIG_CHIPS[0] ? 'High-roller table: the smallest chip is $1,000,000.' : 'Pick a chip, tap the board to place it, then spin.') + (wheelFav() ? ' Debt odds: a zero returns half of your even-money bets.' : '');
     $('rHist').textContent = '';
     rl.hist.slice(-16).forEach(function (n) { var d = document.createElement('span'); d.className = rlCol(n); d.textContent = n; $('rHist').appendChild(d); });
     $('rBig').textContent = rl.big; $('rBig').className = 'wbig' + (rl.bigCls ? ' ' + rl.bigCls : '');
@@ -2150,14 +2151,14 @@ body::before { filter: brightness(var(--dimf, 1)); }
     rlLayoutCorners();
     if (rl.sig !== sg) {
       rl.sig = sg; box.textContent = '';
-      CHIPS.slice().reverse().concat([RL_MEGA]).forEach(function (v) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (v === RL_MEGA ? ' mega' : ''); b.dataset.v = String(v); b.textContent = rlChipLabel(v);
-        if (v === RL_MEGA) b.setAttribute('aria-label', '1 million dollar chip');
-        b.addEventListener('click', function () { if (rl.busy || (phase !== 'bet' && phase !== 'done')) return; if (v === RL_MEGA) rl.mega = true; else { rl.mega = false; bet = v; } render(); });
+      BIG_CHIPS.forEach(function (v) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip mega'; b.dataset.v = String(v); b.textContent = rlChipLabel(v);
+        b.setAttribute('aria-label', (v / 1000000) + ' million dollar chip');
+        b.addEventListener('click', function () { if (rl.busy || (phase !== 'bet' && phase !== 'done')) return; rlBet = v; render(); });
         box.appendChild(b);
       });
     }
-    Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !betting || v > bank; b.setAttribute('aria-pressed', String(v === RL_MEGA ? rl.mega : (!rl.mega && v === bet))); });
+    Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !betting || v > bank; b.setAttribute('aria-pressed', String(v === rlBet)); });
     var lastTot = 0; if (rl.last) for (var lk in rl.last) lastTot += rl.last[lk];
     $('rUndo').disabled = !betting || !rl.stack.length; $('rClear').disabled = !betting || !rl.stack.length;
     $('rRepeat').disabled = !betting || tot > 0 || !lastTot || lastTot > bank;
@@ -2190,7 +2191,6 @@ body::before { filter: brightness(var(--dimf, 1)); }
     rl.big = num + ' ' + (num === 0 ? 'GREEN' : RL_RED[num] ? 'RED' : 'BLACK'); rl.bigCls = '';
     rl.msg = (rl.msg ? rl.msg + ' \u00b7 ' : '') + (net > 0 ? 'You won $' + net + '.' : net < 0 ? (back > 0 ? 'You got $' + back + ' back and lost $' + (-net) + '.' : 'You lost $' + (-net) + '.') : 'You got your bets back.');
     rl.cls = net > 0 ? 'win' : net < 0 ? 'lose' : '';
-    if (bet > bank) bet = bank >= MIN ? CHIPS.filter(function (v) { return v <= bank; })[0] || MIN : bet;
     save(); render();
     afterHand(function () { if (!checkStakes()) checkSal(); });
   }
@@ -2215,7 +2215,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (g === game) return;
     game = g;
     if (g === 'derby') { if (CHIPS.indexOf(bet) < 0 || bet > bank) bet = bestChip(); newRace(); }
-    if (g === 'vp' || g === 'wheel' || g === 'plinko' || g === 'bac' || g === 'rl') { if (CHIPS.indexOf(bet) < 0 || bet > bank) bet = bestChip(); }
+    if (g === 'wheel' || g === 'plinko' || g === 'bac') { if (CHIPS.indexOf(bet) < 0 || bet > bank) bet = bestChip(); }
     if (g === 'bj' && bet > maxBet()) bet = bestChip();
     render();
     if (bank < MIN) checkSal();
@@ -2531,7 +2531,9 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (groups[0][0] === 2 && groups[0][1] >= 11) return 8;
     return -1;
   }
-  function vpMult(idx) { return idx === 0 && bet === CHIPS[0] ? 800 : VP_PAY[idx][1]; }
+  var vpBet = BIG_CHIPS[0];
+  function vpBestChip() { var c = BIG_CHIPS.filter(function (v) { return v <= bank; }); return c.length ? c[c.length - 1] : BIG_CHIPS[0]; }
+  function vpMult(idx) { return idx === 0 && vpBet === BIG_CHIPS[BIG_CHIPS.length - 1] ? 800 : VP_PAY[idx][1]; }
   function vpNewDeck() {
     var d = [], j; SUITS.forEach(function (st) { RANKS.forEach(function (r) { d.push({ r: r, s: st }); }); });
     for (j = d.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)), t = d[j]; d[j] = d[k]; d[k] = t; }
@@ -2617,25 +2619,27 @@ body::before { filter: brightness(var(--dimf, 1)); }
     $('vSteps').className = 'vsteps s' + (hold ? 2 : (anim && vp.draw ? 3 : (anim ? 1 : (dbl ? 4 : (done ? 3 : 1)))));
     var rows = $('vPay').children, k;
     for (k = 0; k < rows.length; k++) { rows[k].className = (cur === k && (hold || done)) ? 'hit' : ''; }
-    rows[0].lastChild.textContent = bet === CHIPS[0] ? '800' : '250';
+    rows[0].lastChild.textContent = vpBet === BIG_CHIPS[BIG_CHIPS.length - 1] ? '800' : '250';
     var hl = '';
     if (hold) hl = cur >= 0 ? 'You have: ' + VP_PAY[cur][0] + ' (pays ' + vpMult(cur) + 'x)' : 'No winning hand yet. Keep your best cards.';
     $('vHand').textContent = hl;
-    $('vSub').textContent = anim ? (vp.draw ? 'Drawing…' : 'Dealing…') : hold ? 'Step 2: tap the cards you want to KEEP, then press Draw.' : dbl ? 'Double up: pick a card.' : done ? (vp.win > 0 ? 'Double up for more, or deal again.' : 'Change your bet or deal again.') : 'Step 1: pick your bet, then press Deal.';
+    $('vSub').textContent = anim ? (vp.draw ? 'Drawing…' : 'Dealing…') : hold ? 'Step 2: tap the cards you want to KEEP, then press Draw.' : dbl ? 'Double up: pick a card.' : done ? (vp.win > 0 ? 'Double up for more, or deal again.' : 'Change your bet or deal again.') : (bank < BIG_CHIPS[0] ? 'High-roller table: the smallest bet is $1,000,000.' : 'Step 1: pick your bet, then press Deal.');
     $('vHintTxt').textContent = hold && vp.hintText ? vp.hintText : '';
     var bn = $('vBanner'); bn.textContent = vp.banner; bn.className = 'vbanner' + (vp.banner ? ' show ' + vp.bannerCls : '');
     var dm = $('vMsg'); dm.textContent = vp.result; dm.className = 'msg dmsg' + (vp.resultClass ? ' ' + vp.resultClass : '');
-    $('vWager').textContent = '$' + bet;
-    var box = $('vChips'), sig = CHIPS.join(',');
+    $('vWager').textContent = '$' + vpBet;
+    if (vpBet > bank) vpBet = vpBestChip();
+    var box = $('vChips'), sig = BIG_CHIPS.join(',');
     if (vp.sig !== sig) {
       vp.sig = sig; box.textContent = '';
-      CHIPS.slice().reverse().forEach(function (v) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = v >= 1000 ? (v / 1000) + 'K' : String(v);
-        b.addEventListener('click', function () { if (vp.phase !== 'bet' && vp.phase !== 'done') return; bet = v; render(); });
+      BIG_CHIPS.forEach(function (v) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = rlChipLabel(v);
+        b.setAttribute('aria-label', (v / 1000000) + ' million dollar chip');
+        b.addEventListener('click', function () { if (vp.phase !== 'bet' && vp.phase !== 'done') return; vpBet = v; render(); });
         box.appendChild(b);
       });
     }
-    Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !(ph === 'bet' || done) || v > bank; b.setAttribute('aria-pressed', String(v === bet)); });
+    Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !(ph === 'bet' || done) || v > bank; b.setAttribute('aria-pressed', String(v === vpBet)); });
     /* double-up area */
     var dd = $('vDbl'); dd.hidden = !dbl;
     if (dbl && vp.dbl) {
@@ -2657,10 +2661,10 @@ body::before { filter: brightness(var(--dimf, 1)); }
       var D2 = vp.dbl;
       if (D2.state === 'pick') { go.disabled = true; go.textContent = 'Pick a card above'; alt.hidden = false; alt.textContent = 'Collect $' + vp.win; }
       else if (vp.win > 0 && D2.times < 3) { go.disabled = false; go.textContent = 'Double again: risk $' + vp.win; alt.hidden = false; alt.textContent = 'Collect $' + vp.win; }
-      else { go.disabled = false; go.textContent = 'Deal again: $' + bet; }
+      else { go.disabled = false; go.textContent = 'Deal again: $' + vpBet; }
     }
-    else if (bank < Math.max(bet, MIN)) { go.disabled = true; go.textContent = 'Not enough chips'; if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + vp.win; } }
-    else { go.disabled = false; go.textContent = (done ? 'Deal again: $' : 'Deal: $') + bet; if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + vp.win; } }
+    else if (bank < Math.max(vpBet, MIN)) { go.disabled = true; go.textContent = 'Not enough chips'; if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + vp.win; } }
+    else { go.disabled = false; go.textContent = (done ? 'Deal again: $' : 'Deal: $') + vpBet; if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + vp.win; } }
     $('vSides').hidden = hint.hidden && alt.hidden;
   }
   function vpBurst(big) {
@@ -2683,10 +2687,10 @@ body::before { filter: brightness(var(--dimf, 1)); }
       if (vp.dbl && vp.dbl.state === 'result' && vp.win > 0 && vp.dbl.times < 3) { vpDblStart(); return; }
       vp.phase = 'done'; vp.win = 0; vp.dbl = null; render(); vpFinish(); return;
     }
-    if (vp.phase === 'anim' || (phase !== 'bet' && phase !== 'done') || bank < bet || bank < MIN) return;
+    if (vp.phase === 'anim' || (phase !== 'bet' && phase !== 'done') || bank < vpBet || bank < MIN) return;
     if (checkStakes()) return;
     vp.prevPhase = phase; phase = 'busy';
-    bank -= bet; save();
+    bank -= vpBet; save();
     var notes = tickDebts(); blindNext = false; save();
     vp.deck = vpNewDeck(); vp.cards = vp.deck.splice(0, 5); vp.held = [0, 0, 0, 0, 0]; vp.hidden = [1, 1, 1, 1, 1]; vp.win = 0; vp.dbl = null;
     vp.hintHold = null; vp.hintText = ''; vp.banner = ''; vp.draw = false; vp.phase = 'anim';
@@ -2705,14 +2709,14 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var idx = vpEval(vp.cards);
     vp.draw = false; vp.phase = 'done'; phase = vp.prevPhase; vp.win = 0;
     if (idx >= 0) {
-      var m = vpMult(idx), got = bet * m; bank += got;
+      var m = vpMult(idx), got = vpBet * m; bank += got;
       if (m === 1) { vp.result = VP_PAY[idx][0] + '. Your bet comes back.'; vp.resultClass = ''; }
       else {
-        vp.win = got; vp.result = VP_PAY[idx][0] + '! You win $' + (got - bet) + '.'; vp.resultClass = 'win';
-        vpShowBanner(VP_PAY[idx][0].toUpperCase() + '  +$' + (got - bet), idx <= 3 ? 'big' : 'mid', idx <= 3);
+        vp.win = got; vp.result = VP_PAY[idx][0] + '! You win $' + (got - vpBet) + '.'; vp.resultClass = 'win';
+        vpShowBanner(VP_PAY[idx][0].toUpperCase() + '  +$' + (got - vpBet), idx <= 3 ? 'big' : 'mid', idx <= 3);
       }
-    } else { vp.result = 'No win. You lose $' + bet + '.'; vp.resultClass = 'lose'; }
-    if (bet > bank && bank >= MIN) bet = bestChip();
+    } else { vp.result = 'No win. You lose $' + vpBet + '.'; vp.resultClass = 'lose'; }
+    if (vpBet > bank) vpBet = vpBestChip();
     save(); render();
     if (vp.win === 0) vpFinish();
   }
