@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Call Trivia</title>
+<meta name="claude:search" content="A 100-question adult trivia night game in ten rounds of rising difficulty. Players pick solo or up to four teams, reveal answers, and mark who got each right while it keeps score with perfect-round bonuses, Double Down and steals. Dark bar-style look. Also called a pub quiz or party trivia game.">
+
+<style>
+:root{
+  --bg:#14110f; --card:#1f1a17; --card2:#2a231f; --ink:#f3ece2; --muted:#a89d90;
+  --amber:#f2a93b; --ok:#4cc38a; --bad:#e5645a; --line:#3a312b;
+  --c0:#f2a93b; --c1:#5aa9e6; --c2:#c77dff; --c3:#4cc38a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:640px;margin:0 auto;padding:8px 16px 48px}
+h1{font-size:2rem;margin:8px 0 4px;letter-spacing:-.5px}
+h2{font-size:1.3rem;margin:0 0 8px}
+p{line-height:1.45;margin:6px 0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.btn{appearance:none;border:0;border-radius:12px;padding:14px 18px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--card2);color:var(--ink);width:100%;margin-top:10px}
+.btn.primary{background:var(--amber);color:#1a1209}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn.sm{width:auto;padding:8px 12px;font-size:.85rem;margin:0}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.spread{justify-content:space-between}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:10px;padding:10px 6px;font-size:.9rem;font-weight:700;cursor:pointer}
+.seg button.on.miss{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg button.on.right{background:var(--ok);border-color:var(--ok);color:#06210f}
+.seg button.on.steal{background:var(--c1);border-color:var(--c1);color:#041626}
+.seg button.on.num{background:var(--amber);border-color:var(--amber);color:#1a1209}
+input[type=text]{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px;font-size:1rem;margin-top:8px}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.toggle:first-of-type{border-top:0}
+.sw{width:46px;height:26px;border-radius:13px;background:var(--card2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.15s}
+.sw.on{background:var(--amber);border-color:var(--amber)}
+.sw.on::after{left:22px;background:#1a1209}
+.board{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;min-width:90px;border-radius:12px;padding:8px 10px;background:var(--card);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.chip span{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{font-size:1.2rem}
+.c0{border-left:4px solid var(--c0)}.c1{border-left:4px solid var(--c1)}.c2{border-left:4px solid var(--c2)}.c3{border-left:4px solid var(--c3)}
+.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;background:var(--card2);color:var(--muted)}
+.tag.amber{background:var(--amber);color:#1a1209}
+.qtext{font-size:1.45rem;line-height:1.35;font-weight:700;margin:6px 0}
+.answer{background:#102a1d;border:1px solid #1f5b3d;border-radius:12px;padding:14px;margin-top:12px}
+.answer .a{font-size:1.35rem;font-weight:800;color:var(--ok)}
+.dots{display:flex;gap:4px;margin:10px 0}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--card2)}
+.dots i.done{background:var(--amber)}
+.timer{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin:12px 0 0}
+.timer div{height:100%;width:100%;background:var(--amber);transition:width 1s linear}
+.timer div.out{background:var(--bad)}
+.big{font-size:2.4rem;font-weight:800}
+.lb{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.lb:first-child{border-top:0}
+.lb .pos{font-size:1.4rem;font-weight:800;width:28px;color:var(--amber)}
+.lb .nm{flex:1}
+.lb .sc{font-size:1.6rem;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{padding:6px 0;border-top:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700}
+.menu{display:inline-block;color:var(--muted);text-decoration:none;font-size:.9rem;padding:14px 16px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+</style>
+</head>
+<body>
+<a class="menu" href="index.html">&larr; Menu</a>
+<div id="app"></div>
+<script>
+/* ===== Questions: [question, answer, optional note] ===== */
+const Q = [
+/* Round 1 */
+["What's the only letter that doesn't appear in any US state name?","Q"],
+["How many bones does an adult human have?","206"],
+["Which spirit is made from blue agave?","Tequila"],
+["What do the dots on a pair of standard dice add up to?","42","21 on each die."],
+["Which is a berry: a banana or a strawberry?","Banana","Botanically, strawberries aren't berries."],
+["In what year did the Berlin Wall fall?","1989"],
+["Which constitutional amendment ended Prohibition?","The 21st","Ratified in 1933."],
+["True or false: honey can last thousands of years without spoiling.","True","Edible honey was found in Egyptian tombs."],
+["Which country has more pyramids than Egypt?","Sudan","They're smaller, but there are more of them."],
+["What does the \"S\" in Harry S. Truman stand for?","Nothing","It's just an initial."],
+/* Round 2 */
+["What sticky substance flooded Boston's streets in 1919?","Molasses","The Great Molasses Flood killed 21 people."],
+["The daiquiri is named after a town in which country?","Cuba"],
+["In poker, what is the \"dead man's hand\"?","Aces and eights","The hand Wild Bill Hickok was reportedly holding when he was shot."],
+["How many hearts does an octopus have?","Three","They also have blue blood."],
+["Which animal produces cube-shaped poop?","Wombat"],
+["Which planet is closest to the Sun?","Mercury"],
+["What is the largest desert on Earth?","Antarctica","A desert is defined by low precipitation, not heat."],
+["Which US president held a tavern license?","Abraham Lincoln","He co-ran a tavern in New Salem, Illinois."],
+["What was Nintendo's original business when it was founded in 1889?","Playing cards","Hanafuda cards, in Kyoto."],
+["What is a group of crows called?","A murder"],
+/* Round 3 */
+["What food is reportedly the most shoplifted in the world?","Cheese"],
+["Which Roman emperor reportedly planned to make his horse a consul?","Caligula","The story may be exaggerated by ancient historians."],
+["Which board game was originally designed to criticize land monopolies?","Monopoly","It began as The Landlord's Game in 1904."],
+["What plant extract was in the original Coca-Cola besides kola nut?","Coca leaf"],
+["What is the chemical symbol for gold?","Au"],
+["Which ocean is the largest?","The Pacific"],
+["How many time zones does Russia span?","11"],
+["Which ship sank on its maiden voyage in 1912?","The Titanic"],
+["What is the hardest natural substance?","Diamond"],
+["True or false: Oxford University is older than the Aztec Empire.","True","Oxford has taught since about 1096; the Aztec capital was founded in 1325."],
+/* Round 4 */
+["Cleopatra lived closer in time to which: the Moon landing or the building of the Great Pyramid?","The Moon landing","About 2,000 years vs. about 2,500 years to the pyramid."],
+["Is lightning hotter or cooler than the Sun's surface, and by roughly how many times?","Hotter, about 5 times","Roughly 30,000 K vs. about 5,800 K."],
+["Which came first: sharks or trees?","Sharks","About 450 million years ago vs. about 385 million for the first trees."],
+["Roughly how many bacterial cells are in your body for every human cell?","About one","Roughly a 1-to-1 ratio."],
+["Are there more possible chess games or atoms in the observable universe?","Chess games","About 10¹²⁰ possible games vs. about 10⁸⁰ atoms."],
+["What did George Washington's Mount Vernon distillery produce?","Whiskey"],
+["What are the three ingredients of a classic Negroni?","Gin, Campari and sweet vermouth"],
+["What is the main spirit in a Manhattan?","Whiskey","Rye or bourbon."],
+["What is the base spirit of a Moscow Mule?","Vodka"],
+["In what year did Prohibition begin in the US?","1920"],
+/* Round 5 */
+["Which element has the chemical symbol Fe?","Iron"],
+["What is the only mammal capable of true flight?","The bat"],
+["Which US state has the longest coastline?","Alaska"],
+["What is the capital of Australia?","Canberra"],
+["Who painted The Persistence of Memory, the one with the melting clocks?","Salvador Dalí"],
+["Which 1815 battle ended Napoleon's rule?","Waterloo"],
+["What is the national animal of Scotland?","The unicorn"],
+["About how long did the shortest war in history, Britain vs. Zanzibar in 1896, last?","About 40 minutes","Accept anything from 38 to 45 minutes."],
+["Which Founding Father appears on the $10 bill?","Alexander Hamilton"],
+["Which US state produces the most coffee?","Hawaii"],
+/* Round 6 */
+["The Pacific island chain of Hawaii is slowly drifting toward which country?","Japan","The Pacific Plate moves roughly 7–10 cm a year."],
+["About how far does the Moon drift away from Earth each year?","About 3.8 cm (1.5 inches)"],
+["What percentage of the solar system's mass is the Sun, roughly?","About 99.86%"],
+["About how many Earth years is one orbit of Pluto?","About 248 years","It hasn't completed one orbit since its discovery in 1930."],
+["True or false: a teaspoon of neutron star would weigh around a billion tons.","True","Estimates run from hundreds of millions to a couple of billion tons."],
+["About how often does your stomach lining replace itself?","Every few days","About every 3–4 days."],
+["In the birthday paradox, how many people give a 50% chance that two share a birthday?","23"],
+["Which gas makes up most of Earth's atmosphere?","Nitrogen","About 78%."],
+["What is the most abundant element in the universe?","Hydrogen"],
+["Which vitamin does your skin make with the help of sunlight?","Vitamin D"],
+/* Round 7 */
+["Bananas are slightly radioactive because of which isotope?","Potassium-40"],
+["Which cocktail is made with rum, mint, lime, sugar and soda water?","Mojito"],
+["Prosecco comes from which country?","Italy"],
+["What is the world's most expensive spice by weight?","Saffron"],
+["Guinness is which style of beer?","Stout","Dry Irish stout."],
+["What is the main grain in bourbon?","Corn","At least 51% by law."],
+["In what year was Prohibition repealed in the US?","1933"],
+["Which Chicago gangster, famous in the Prohibition era, was finally jailed for tax evasion?","Al Capone"],
+["In poker, which hand beats a full house?","Four of a kind"],
+["In blackjack, what is the total of an Ace and a King?","21","A natural blackjack."],
+/* Round 8 */
+["Roughly how many different orderings are there of a 52-card deck? Give the power of ten.","About 10⁶⁸","52! is roughly 8 × 10⁶⁷."],
+["Is the Sun's core closer in heat output per unit volume to a compost pile or a nuclear reactor?","A compost pile","The core makes only about 275 watts per cubic meter. It's the enormous volume that makes the Sun powerful."],
+["Roughly how long does light take to escape the Sun's core: seconds, centuries, or tens of thousands of years or more?","Tens of thousands of years or more","Estimates run from about 10,000 to 170,000 years. The trip to Earth afterward takes about 8 minutes."],
+["Which Roman poet wrote the Ars Amatoria (The Art of Love) and was exiled by Augustus?","Ovid"],
+["What ironically very long word names the fear of long words? (Half credit for a close try.)","Hippopotomonstrosesquippedaliophobia"],
+["In what year was the Volstead Act, which enforced Prohibition, passed?","1919"],
+["Which city hosted the first modern Olympic Games in 1896?","Athens"],
+["Which is the only country in the world with a non-rectangular national flag?","Nepal"],
+["Which was the last US state to end statewide Prohibition, in 1966?","Mississippi"],
+["What does the Irish toast \"Sláinte\" mean?","Health","Roughly pronounced \"SLAWN-cha.\""],
+/* Round 9 */
+["Which US president served two non-consecutive terms?","Grover Cleveland"],
+["Which element's name literally means \"water-former\"?","Hydrogen"],
+["What is the smallest country in the world by area?","Vatican City"],
+["What anise-flavored spirit, nicknamed \"the green fairy,\" turns cloudy when you add water?","Absinthe"],
+["What is the longest bone in the human body?","The femur"],
+["Which whiskey is traditionally used in a Sazerac today: rye or Scotch?","Rye","The original Sazerac used cognac."],
+["Which German city is home to Oktoberfest?","Munich"],
+["Which US state borders only one other state?","Maine","It borders only New Hampshire."],
+["How many points is the letter Q worth in Scrabble?","10 points","Z is worth 10 too."],
+["Who was the first woman to win a Nobel Prize?","Marie Curie","Physics, 1903."],
+/* Round 10 */
+["What is the freezing point of water in kelvin?","273.15 K"],
+["In which two fields did Marie Curie win Nobel Prizes?","Physics (1903) and Chemistry (1911)"],
+["What is the chemical symbol for tungsten?","W"],
+["Which empire built Machu Picchu?","The Inca"],
+["How many squares of all sizes are on a standard 8×8 chessboard?","204","The sum of 1² through 8²."],
+["In which city did the 1929 St. Valentine's Day Massacre take place?","Chicago"],
+["Which element is the only nonmetal that is liquid at room temperature?","Bromine"],
+["Which grape is Chablis made from?","Chardonnay"],
+["Which Spanish sparkling wine is made the traditional (Champagne) way?","Cava"],
+["TIEBREAKER: How many Earth days long is one full rotation, or day, on Venus? Closest guess wins.","About 243 Earth days","Venus also spins backward, and its day is longer than its 225-day year."]
+];
+
+/* ===== Helpers ===== */
+const KEY = 'lastcall-trivia-v1';
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ptsFor = r => r < 3 ? 1 : (r < 7 ? 2 : 3);
+const levelFor = r => r < 3 ? 'Easy' : (r < 7 ? 'Medium' : 'Hard');
+const RANKS = [[170,'Last Call Legend'],[120,'Barfly Scholar'],[60,'Regular'],[0,'Lightweight']];
+const rankFor = s => RANKS.find(x => s >= x[0])[1];
+
+function fresh(names){
+  return {screen:'setup', nTeams:2, names:names||['Team 1','Team 2','Team 3','Team 4'],
+          timer:false, drink:false, teams:[], dd:[], round:0, q:0, revealed:false, marks:{}};
+}
+function loadSaved(){
+  try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const saved = loadSaved();
+let S = fresh();
+if(saved && saved.screen && saved.screen !== 'setup' && Array.isArray(saved.teams) && saved.teams.length){ S._saved = saved; }
+
+/* ===== Scoring (always derived from marks) ===== */
+// mark values per team per question: 0 = miss, 1 = right, 2 = steal (half points)
+function roundStats(t, r){
+  const p = ptsFor(r); let full = 0, steal = 0;
+  for(let n = r*10+1; n <= r*10+10; n++){
+    const m = (S.marks[n] || [])[t] || 0;
+    if(m === 1) full++; else if(m === 2) steal++;
+  }
+  const base = full*p + steal*Math.ceil(p/2);
+  const bonus = full === 10 ? 3 : 0;
+  const dd = S.dd[t] === r;
+  const total = (base + bonus) * (dd ? 2 : 1);
+  return {full, steal, base, bonus, dd, total};
+}
+function total(t){ let s = 0; for(let r = 0; r < 10; r++) s += roundStats(t, r).total; return s; }
+
+/* ===== Timer ===== */
+let tId = null;
+function stopTimer(){ if(tId){ clearInterval(tId); tId = null; } }
+function startTimer(){
+  stopTimer();
+  const bar = document.getElementById('tbar'), txt = document.getElementById('ttxt');
+  if(!bar) return;
+  let left = 30;
+  tId = setInterval(() => {
+    left--;
+    bar.style.width = Math.max(0, left/30*100) + '%';
+    txt.textContent = left > 0 ? left + 's' : "Time's up!";
+    if(left <= 0){ stopTimer(); bar.classList.add('out'); }
+  }, 1000);
+}
+
+/* ===== Views ===== */
+function board(){
+  return '<div class="board">' + S.teams.map((t,i) =>
+    `<div class="chip c${i}"><span>${esc(t.name)}</span><b>${total(i)}</b></div>`).join('') + '</div>';
+}
+function quitBtn(){
+  return S.askQuit
+    ? '<span class="row"><button class="btn sm" data-act="quityes">Yes, quit</button><button class="btn ghost sm" data-act="quitno">Keep playing</button></span>'
+    : '<button class="btn ghost sm" data-act="quit">Quit</button>';
+}
+function toggleRow(k, label, desc){
+  return `<div class="toggle"><div><b>${label}</b><div class="muted small">${desc}</div></div>
+    <div class="sw ${S[k]?'on':''}" data-act="toggle" data-k="${k}" role="switch" aria-checked="${!!S[k]}" tabindex="0"></div></div>`;
+}
+
+function viewSetup(){
+  let h = `<h1>Last Call Trivia</h1>
+  <p class="muted">100 questions, 10 rounds, adult game night. Play solo or with up to 4 teams.</p>`;
+  if(S._saved) h += `<button class="btn primary" data-act="resume">Resume saved game</button>`;
+  h += `<div class="card"><h2>Teams</h2>
+    <div class="seg">${[1,2,3,4].map(n => `<button class="${S.nTeams===n?'on num':''}" data-act="teams" data-v="${n}">${n===1?'Solo':n+' teams'}</button>`).join('')}</div>`;
+  for(let i = 0; i < S.nTeams; i++){
+    h += `<input type="text" maxlength="20" value="${esc(S.names[i])}" data-name="${i}" aria-label="Team ${i+1} name">`;
+  }
+  h += `</div><div class="card"><h2>Options</h2>
+    ${toggleRow('timer','30-second timer','A countdown bar on each question.')}
+    ${toggleRow('drink','Drinking rule','Wrong answer means a sip. Water counts. Play responsibly.')}
+  </div>
+  <div class="card"><h2>How scoring works</h2>
+    <table>
+      <tr><td>Rounds 1–3 (easy)</td><td>1 pt each</td></tr>
+      <tr><td>Rounds 4–7 (medium)</td><td>2 pts each</td></tr>
+      <tr><td>Rounds 8–10 (hard)</td><td>3 pts each</td></tr>
+      <tr><td>Perfect round (10 of 10)</td><td>+3 bonus</td></tr>
+      <tr><td>Double Down (once per game)</td><td>round x2</td></tr>
+      <tr><td>Steal (after another team misses)</td><td>half points</td></tr>
+    </table>
+    <p class="muted small">200 base points plus up to 30 in bonuses. Ranks: Lightweight, Regular (60), Barfly Scholar (120), Last Call Legend (170).</p>
+  </div>
+  <button class="btn primary" data-act="start">Start game</button>`;
+  return h;
+}
+
+function viewIntro(){
+  const r = S.round, p = ptsFor(r);
+  let h = `<div class="top"><span class="tag">Round ${r+1} of 10</span>${quitBtn()}</div>${board()}
+  <div class="card"><div class="muted small">${levelFor(r).toUpperCase()}</div>
+    <div class="big">Round ${r+1}</div>
+    <p>${p} point${p>1?'s':''} per question. Get all 10 right for a +3 bonus.</p>
+  </div>
+  <div class="card"><h2>Double Down</h2><p class="muted small">Once per game, a team can double everything it scores in a round. Decide before the round starts.</p>`;
+  S.teams.forEach((t,i) => {
+    const used = S.dd[i] !== -1 && S.dd[i] !== r;
+    const on = S.dd[i] === r;
+    h += `<div class="row spread" style="margin-top:10px"><b>${esc(t.name)}</b>
+      <button class="btn sm ${on?'primary':''}" ${used?'disabled style="opacity:.4"':''} data-act="dd" data-i="${i}">${on?'Doubling this round':(used?'Used in round '+(S.dd[i]+1):'Use Double Down')}</button></div>`;
+  });
+  h += `</div><button class="btn primary" id="primary" data-act="begin">Start round ${r+1}</button>`;
+  return h;
+}
+
+function viewQuestion(){
+  const r = S.round, idx = r*10 + S.q, n = idx + 1, p = ptsFor(r);
+  const [q, a, note] = Q[idx];
+  let dots = '<div class="dots">';
+  for(let k = 0; k < 10; k++) dots += `<i class="${k < S.q || (k === S.q && S.revealed) ? 'done' : ''}"></i>`;
+  dots += '</div>';
+  let h = `<div class="top"><span class="tag amber">Round ${r+1} · Q${S.q+1}/10</span><span class="tag">${p} pt${p>1?'s':''} · #${n}</span></div>${board()}${dots}
+  <div class="card"><div class="qtext">${esc(q)}</div>`;
+  if(S.timer && !S.revealed) h += `<div class="timer"><div id="tbar"></div></div><div class="muted small" id="ttxt" style="margin-top:4px">30s</div>`;
+  h += `</div>`;
+  if(!S.revealed){
+    h += `<button class="btn primary" id="primary" data-act="reveal">Reveal answer</button>`;
+  } else {
+    h += `<div class="answer"><div class="muted small">ANSWER</div><div class="a">${esc(a)}</div>${note?`<p class="small">${esc(note)}</p>`:''}`;
+    if(S.drink) h += `<p class="small muted">Drinking rule: anyone who missed takes a sip.</p>`;
+    h += `</div><div class="card"><h2>Who got it?</h2>`;
+    S.teams.forEach((t,i) => {
+      const m = (S.marks[n] || [])[i] || 0;
+      h += `<div style="margin-bottom:12px"><b>${esc(t.name)}</b><div class="seg" style="margin-top:6px">
+        <button class="${m===0?'on miss':''}" data-act="mark" data-i="${i}" data-v="0">Missed</button>
+        <button class="${m===1?'on right':''}" data-act="mark" data-i="${i}" data-v="1">Right +${p}</button>
+        ${S.teams.length>1?`<button class="${m===2?'on steal':''}" data-act="mark" data-i="${i}" data-v="2">Steal +${Math.ceil(p/2)}</button>`:''}
+      </div></div>`;
+    });
+    h += `</div><button class="btn primary" id="primary" data-act="next">${S.q<9?'Next question':'Finish round'}</button>`;
+  }
+  return h;
+}
+
+function viewSummary(){
+  const r = S.round;
+  let h = `<div class="top"><span class="tag amber">Round ${r+1} complete</span>${quitBtn()}</div>`;
+  S.teams.forEach((t,i) => {
+    const s = roundStats(i, r);
+    h += `<div class="card c${i}"><div class="row spread"><h2 style="margin:0">${esc(t.name)}</h2><div class="big">${total(i)}</div></div>
+      <table>
+        <tr><td>Right answers</td><td>${s.full} of 10</td></tr>
+        ${S.teams.length>1?`<tr><td>Steals</td><td>${s.steal}</td></tr>`:''}
+        <tr><td>Question points</td><td>${s.base}</td></tr>
+        <tr><td>Perfect round bonus</td><td>${s.bonus?'+'+s.bonus:'—'}</td></tr>
+        <tr><td>Double Down</td><td>${s.dd?'x2':'—'}</td></tr>
+        <tr><td><b>Round total</b></td><td>${s.total}</td></tr>
+      </table></div>`;
+  });
+  h += `<button class="btn primary" id="primary" data-act="nextround">${r<9?'On to round '+(r+2):'See final results'}</button>`;
+  return h;
+}
+
+function viewFinal(){
+  const rows = S.teams.map((t,i) => ({i, name:t.name, score:total(i)})).sort((a,b) => b.score - a.score);
+  const tie = rows.length > 1 && rows[0].score === rows[1].score;
+  let h = `<h1>Final results</h1>`;
+  h += `<div class="card"><div class="muted small">${tie ? 'TIE FOR FIRST' : (rows.length>1 ? 'WINNER' : 'YOUR RESULT')}</div>
+    <div class="big">${tie ? rows.filter(x => x.score === rows[0].score).map(x => esc(x.name)).join(' & ') : esc(rows[0].name)}</div>
+    <p>${rows[0].score} points · ${rankFor(rows[0].score)}</p>
+    ${tie ? '<p class="muted small">Settle it with a fresh number question: closest guess wins.</p>' : ''}</div>`;
+  h += `<div class="card">` + rows.map((x,k) => `<div class="lb"><div class="pos">${k+1}</div>
+    <div class="nm"><b>${esc(x.name)}</b><div class="muted small">${rankFor(x.score)}</div></div>
+    <div class="sc">${x.score}</div></div>`).join('') + `</div>`;
+  h += `<div class="card"><h2>Round by round</h2><table>` + Array.from({length:10}, (_, r) =>
+    `<tr><td>Round ${r+1}</td><td>${S.teams.map((t,i) => roundStats(i, r).total).join(' · ')}</td></tr>`).join('') + `</table>
+    ${S.teams.length>1?'<p class="muted small">Scores are listed in team order: '+S.teams.map(t=>esc(t.name)).join(', ')+'.</p>':''}</div>
+    <button class="btn primary" id="primary" data-act="again">Play again</button>`;
+  return h;
+}
+
+/* ===== Render ===== */
+function render(scroll){
+  stopTimer();
+  const views = {setup:viewSetup, intro:viewIntro, question:viewQuestion, summary:viewSummary, final:viewFinal};
+  $app.innerHTML = views[S.screen]();
+  if(S.screen !== 'setup') save();
+  if(scroll !== false) window.scrollTo(0, 0);
+  if(S.screen === 'question' && !S.revealed && S.timer) startTimer();
+}
+
+/* ===== Actions ===== */
+function act(a, el){
+  const i = +el.dataset.i, v = +el.dataset.v;
+  const n = S.round*10 + S.q + 1;
+  if(a !== 'quit') S.askQuit = false;
+  switch(a){
+    case 'teams': S.nTeams = v; render(false); return;
+    case 'toggle': S[el.dataset.k] = !S[el.dataset.k]; render(false); return;
+    case 'resume': S = S._saved; delete S._saved; render(); return;
+    case 'start':
+      S.teams = S.names.slice(0, S.nTeams).map((nm, k) => ({name: (nm || '').trim() || 'Team ' + (k+1)}));
+      S.dd = S.teams.map(() => -1); S.marks = {}; S.round = 0; S.q = 0; S.revealed = false; S.screen = 'intro';
+      render(); return;
+    case 'dd': S.dd[i] = S.dd[i] === S.round ? -1 : (S.dd[i] === -1 ? S.round : S.dd[i]); render(false); return;
+    case 'begin': S.screen = 'question'; S.q = 0; S.revealed = false; render(); return;
+    case 'reveal': S.revealed = true; render(false); return;
+    case 'mark':
+      if(!S.marks[n]) S.marks[n] = S.teams.map(() => 0);
+      S.marks[n][i] = v; render(false); return;
+    case 'next':
+      if(S.q < 9){ S.q++; S.revealed = false; } else { S.screen = 'summary'; }
+      render(); return;
+    case 'nextround':
+      if(S.round < 9){ S.round++; S.screen = 'intro'; } else { S.screen = 'final'; }
+      render(); return;
+    case 'again': { const names = S.names; try{ localStorage.removeItem(KEY); }catch(e){} S = fresh(names); render(); return; }
+    case 'quit': S.askQuit = true; render(false); return;
+    case 'quitno': S.askQuit = false; render(false); return;
+    case 'quityes': { const names = S.names; try{ localStorage.removeItem(KEY); }catch(e){} S = fresh(names); render(); return; }
+  }
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if(el && !el.disabled) act(el.dataset.act, el);
+});
+document.addEventListener('input', e => {
+  if(e.target.dataset && e.target.dataset.name !== undefined) S.names[+e.target.dataset.name] = e.target.value;
+});
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  if(e.target.classList && e.target.classList.contains('sw') && (e.key === 'Enter' || e.key === ' ')){
+    e.preventDefault(); act('toggle', e.target); return;
+  }
+  if(e.key === 'Enter' || e.key === ' '){
+    const b = document.getElementById('primary');
+    if(b && e.target.tagName !== 'BUTTON'){ e.preventDefault(); b.click(); }
+  }
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* Network-first service worker: always fetch the newest copy when online, fall back to the saved copy offline. */
-var CACHE = 'my-apps-v2';
-var ASSETS = ["./", "./blackjack.html", "./energy-rush.html", "./index.html", "./steelica.html", "./type-clash.html", "./workout.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+var CACHE = 'my-apps-v3';
+var ASSETS = ["./", "./blackjack.html", "./energy-rush.html", "./index.html", "./steelica.html", "./trivia.html", "./type-clash.html", "./workout.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) { return Promise.all(ASSETS.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); })); }));
