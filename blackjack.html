@@ -767,6 +767,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
 <script>
 (function () {
   var SUITS = ['♠', '♥', '♦', '♣'];
+  function fm(n) { return Number(n).toLocaleString('en-US'); }
   var NAMES = { '♠': 'spades', '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs' };
   var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   var START = 500, MAX_HANDS = 4, STAKE = 100;
@@ -945,13 +946,13 @@ body::before { filter: brightness(var(--dimf, 1)); }
   }
   function resetStack() {
     bank = START; stakes = false; applyRoom(); bet = 25; pp = 0; t3 = 0; hands = []; dealer = []; sideMsg = '';
-    say('Fresh stack of $' + START + '. Pick a chip and deal.', ''); phase = 'bet'; save(); render();
+    say('Fresh stack of $' + fm(START) + '. Pick a chip and deal.', ''); phase = 'bet'; save(); render();
   }
 
   function sharkButtons() {
     return SHARKS.filter(function (s) { return !s.secret || clydeOn; }).map(function (s) {
       var ok = canBorrow(s);
-      return { label: s.name + ' · $' + s.loan, sub: ok ? s.terms : (S[s.id].bounty > 0 ? 'You skipped town on ' + s.short + '. Pay the $' + S[s.id].bounty + ' bounty first.' : 'Maxed out. Pay down first.'), go: false, disabled: !ok, fn: function () { borrow(s); } };
+      return { label: s.name + ' · $' + fm(s.loan), sub: ok ? s.terms : (S[s.id].bounty > 0 ? 'You skipped town on ' + s.short + '. Pay the $' + fm(S[s.id].bounty) + ' bounty first.' : 'Maxed out. Pay down first.'), go: false, disabled: !ok, fn: function () { borrow(s); } };
     });
   }
   function sharkMenu() {
@@ -965,7 +966,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     bank += s.loan;
     if (s.id === 'lou') {
       if (Math.random() < 0.5) note = 'Heads. Lou waves it off. You owe nothing.';
-      else { st.debt += s.loan * 2; note = 'Tails. You owe $' + (s.loan * 2) + '.'; }
+      else { st.debt += s.loan * 2; note = 'Tails. You owe $' + fm((s.loan * 2)) + '.'; }
     } else st.debt += s.loan;
     if (s.id === 'tony' && st.due <= 0) st.due = 5;
     if (s.id === 'viper') { pp = 0; t3 = 0; }
@@ -973,7 +974,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (st.debt === 0) cleared[s.id] = true;
     if (bet + pp + t3 > bank) { pp = 0; t3 = 0; }
     if (bet > bank) bet = bestChip();
-    say(s.name + ' slides you $' + s.loan + '.', '');
+    say(s.name + ' slides you $' + fm(s.loan) + '.', '');
     sideMsg = (s.id === 'lou' || s.id === 'sal') ? note : s.hello + ' ' + note;
     save(); render(); checkUnlock();
   }
@@ -987,10 +988,10 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (s.id === 'tony') blindNext = true;
     save();
     say(s.short + ' came by.', 'lose');
-    sideMsg = kept ? s.short + ' took the $' + owed + ' you owed. You still have $' + bank + '. You are Wanted x' + wanted + '.' : 'Fresh start with $' + bank + '. You are Wanted x' + wanted + '.';
+    sideMsg = kept ? s.short + ' took the $' + fm(owed) + ' you owed. You still have $' + fm(bank) + '. You are Wanted x' + wanted + '.' : 'Fresh start with $' + fm(bank) + '. You are Wanted x' + wanted + '.';
     render();
     showModal(s.name + ' paid a visit',
-      s.visit + ' "You owe me $' + owed + ', kid." ' + (kept ? 'They take exactly what you owe, tear up the slip, and leave the rest of your chips alone. You have $' + bank + ' left.' : 'They take what they can, tear up the slip, and leave you $' + bank + ' to start over.') + ' You are now Wanted x' + wanted + '.',
+      s.visit + ' "You owe me $' + fm(owed) + ', kid." ' + (kept ? 'They take exactly what you owe, tear up the slip, and leave the rest of your chips alone. You have $' + fm(bank) + ' left.' : 'They take what they can, tear up the slip, and leave you $' + fm(bank) + ' to start over.') + ' You are now Wanted x' + wanted + '.',
       [{ label: 'Phew. Thanks', fn: function () {} }], true, s.id);
   }
   function showBroke() {
@@ -1026,7 +1027,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var q = storyQ.shift(), sh = q.s, txt = STORY_TEXT[sh.id][q.kind], after = function () { if (!checkUnlock()) checkSal(); };
     if (q.kind === 'paid') {
       var gift = MIN * 5; bank += gift; save(); render();
-      showModal(sh.short + ': chapter ' + storyCount() + ' of ' + CORE.length, txt + ' (+$' + gift + ')', [{ label: 'Continue', fn: after }], false, sh.id);
+      showModal(sh.short + ': chapter ' + storyCount() + ' of ' + CORE.length, txt + ' (+$' + fm(gift) + ')', [{ label: 'Continue', fn: after }], false, sh.id);
     } else {
       showModal(sh.short + ' has noticed you', txt, [{ label: 'Uh oh', fn: after }], false, sh.id);
     }
@@ -1042,8 +1043,8 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (!$('modal').hidden || (phase !== 'bet' && phase !== 'done') || Date.now() - lastAct < 3000) { if ((tries || 0) < 8) setTimeout(function () { dailyCheck((tries || 0) + 1); }, 2500); return; }
     var next = (DAILY.last && dayNum(today) - dayNum(DAILY.last) === 1) ? DAILY.streak + 1 : 1;
     var amt = DAILY_PAY[Math.min(next, DAILY_PAY.length) - 1], tomorrow = DAILY_PAY[Math.min(next + 1, DAILY_PAY.length) - 1];
-    showModal('Daily bonus: day ' + next, 'The house sends a little something for showing up: $' + amt + '. ' + (next >= DAILY_PAY.length ? 'That is the top reward. Keep your streak going to keep it.' : 'Come back tomorrow for $' + tomorrow + '. Miss a day and the streak starts over.'),
-      [{ label: 'Claim $' + amt, fn: function () { DAILY.last = today; DAILY.streak = next; bank += amt; say('Daily bonus: +$' + amt + '.', 'win'); save(); saveStats(); render(); } }], true, 'neutral');
+    showModal('Daily bonus: day ' + next, 'The house sends a little something for showing up: $' + fm(amt) + '. ' + (next >= DAILY_PAY.length ? 'That is the top reward. Keep your streak going to keep it.' : 'Come back tomorrow for $' + fm(tomorrow) + '. Miss a day and the streak starts over.'),
+      [{ label: 'Claim $' + fm(amt), fn: function () { DAILY.last = today; DAILY.streak = next; bank += amt; say('Daily bonus: +$' + fm(amt) + '.', 'win'); save(); saveStats(); render(); } }], true, 'neutral');
   }
 
   /* Automatic popups wait until the result of a hand has been on screen for a moment, and never open mid-hand. */
@@ -1071,13 +1072,13 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var btns = list.map(function (s) {
       var p = payInfo(s);
       return {
-        label: 'Pay ' + s.short + ' $' + p.amt,
-        sub: p.bounty ? (p.clear ? 'Pays the bounty. ' + s.short + ' will lend to you again' : 'Partial payment, $' + S[s.id].bounty + ' bounty left') : (p.fee ? 'Clears the debt, plus a $' + p.fee + ' silence fee' : (p.clear ? 'Clears the debt' : 'Partial payment, $' + S[s.id].debt + ' owed')),
+        label: 'Pay ' + s.short + ' $' + fm(p.amt),
+        sub: p.bounty ? (p.clear ? 'Pays the bounty. ' + s.short + ' will lend to you again' : 'Partial payment, $' + fm(S[s.id].bounty) + ' bounty left') : (p.fee ? 'Clears the debt, plus a $' + fm(p.fee) + ' silence fee' : (p.clear ? 'Clears the debt' : 'Partial payment, $' + fm(S[s.id].debt) + ' owed')),
         go: false, disabled: p.amt <= 0, fn: function () { payShark(s); }
       };
     });
     btns.push({ label: 'Close', fn: function () {}, go: false });
-    showModal('Pay a shark', 'You have $' + bank + '.', btns, true, 'neutral');
+    showModal('Pay a shark', 'You have $' + fm(bank) + '.', btns, true, 'neutral');
   }
   function payShark(s) {
     var st = S[s.id], p = payInfo(s);
@@ -1085,7 +1086,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (p.bounty) {
       bank -= p.amt; st.bounty -= p.amt; sideMsg = '';
       if (st.bounty <= 0) { st.bounty = 0; cleared[s.id] = true; say(s.name + ' calls off the hunt.', 'win'); sideMsg = s.short + ' will lend to you again.'; }
-      else { say('Paid ' + s.short + ' $' + p.amt + '.', ''); sideMsg = s.short + ' still wants $' + st.bounty + '.'; }
+      else { say('Paid ' + s.short + ' $' + fm(p.amt) + '.', ''); sideMsg = s.short + ' still wants $' + fm(st.bounty) + '.'; }
       if (bet + pp + t3 > bank) { pp = 0; t3 = 0; }
       if (bet > bank) bet = bestChip();
       save(); render();
@@ -1097,12 +1098,12 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (st.debt <= 0) {
       st.debt = 0; st.held = 0; st.due = 0; st.hidden = false; cleared[s.id] = true; if (!s.secret) queueStory('paid', s);
       say(s.name + ' is paid off.', 'win');
-      if (p.fee) sideMsg = 'Silence fee: $' + p.fee + '.';
-      if (s.secret) { var tip = MIN * 5; bank += tip; sideMsg = 'Clyde honks his nose and hands you a balloon. It pops. There is $' + tip + ' inside.'; }
+      if (p.fee) sideMsg = 'Silence fee: $' + fm(p.fee) + '.';
+      if (s.secret) { var tip = MIN * 5; bank += tip; sideMsg = 'Clyde honks his nose and hands you a balloon. It pops. There is $' + fm(tip) + ' inside.'; }
     } else {
       if (s.id === 'tony') st.due = 5;
-      say('Paid ' + s.short + ' $' + p.amt + '.', '');
-      sideMsg = 'You still owe ' + s.short + ' $' + st.debt + '.';
+      say('Paid ' + s.short + ' $' + fm(p.amt) + '.', '');
+      sideMsg = 'You still owe ' + s.short + ' $' + fm(st.debt) + '.';
     }
     if (bet + pp + t3 > bank) { pp = 0; t3 = 0; }
     if (bet > bank) bet = bestChip();
@@ -1115,7 +1116,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if ((phase !== 'bet' && phase !== 'done') || room !== 'low' || totalDebt() <= 0) return;
     var owed = SHARKS.filter(function (s) { return S[s.id].debt > 0; }), sum = totalDebt();
     showModal('Skip the country?',
-      'You keep your $' + bank + ' and walk away from $' + sum + ' in loans to ' + owed.length + ' shark' + (owed.length > 1 ? 's' : '') + '. But they do not forget. Each one puts a bounty on you (double what you owed), stops lending until it is paid, and you become Wanted x' + (wanted + owed.length) + '. Their guys may find you at the table.',
+      'You keep your $' + fm(bank) + ' and walk away from $' + fm(sum) + ' in loans to ' + owed.length + ' shark' + (owed.length > 1 ? 's' : '') + '. But they do not forget. Each one puts a bounty on you (double what you owed), stops lending until it is paid, and you become Wanted x' + (wanted + owed.length) + '. Their guys may find you at the table.',
       [{ label: 'Run for it', fn: flee }, { label: 'Stay and face them', fn: function () {}, go: false }], true, 'neutral');
   }
   function flee() {
@@ -1127,7 +1128,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
       st.debt = 0; st.held = 0; st.due = 0; st.hidden = false; cleared[s.id] = false; wanted++;
     });
     blindNext = false; pp = 0; t3 = 0;
-    say('You vanish with $' + bank + '.', 'win'); sideMsg = 'Skipped out on ' + names.join(', ') + '. They are looking for you.';
+    say('You vanish with $' + fm(bank) + '.', 'win'); sideMsg = 'Skipped out on ' + names.join(', ') + '. They are looking for you.';
     save(); render();
     showModal('Gone', 'A one-way ticket, a fake name, and your pockets still full. You owe nobody now, but ' + names.join(', ') + ' will be asking around. Pay the bounty with "Pay sharks" to make peace.', [{ label: 'Keep playing', fn: function () {} }], true, 'neutral');
   }
@@ -1139,7 +1140,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var p = net >= bet * 2 ? 0.55 : 0.06;
     if (Math.random() >= p) return false;
     st.hidden = false; save(); render();
-    showModal('Sal the Ghost', 'A chill runs up your neck. "Nice win," says a voice behind you. "Funny thing. You owe me $' + st.debt + '." The slip was never hidden. You just never looked.',
+    showModal('Sal the Ghost', 'A chill runs up your neck. "Nice win," says a voice behind you. "Funny thing. You owe me $' + fm(st.debt) + '." The slip was never hidden. You just never looked.',
       [{ label: 'Oh no', fn: checkSal }], false, 'sal');
     return true;
   }
@@ -1149,12 +1150,12 @@ body::before { filter: brightness(var(--dimf, 1)); }
     room = r; applyRoom();
     bet = curCfg().bet; if (bet > bank) bet = bestChip();
     pp = 0; t3 = 0; sideMsg = ''; hands = []; dealer = []; phase = 'bet'; hole = true; blind = false;
-    say(text || (r === 'high' ? 'Welcome upstairs. $' + ROOMS.high.min + ' minimum.' : 'Back in the basement.'), '');
+    say(text || (r === 'high' ? 'Welcome upstairs. $' + fm(ROOMS.high.min) + ' minimum.' : 'Back in the basement.'), '');
     save(); render();
   }
   function enterHigh() {
     if (!unlocked || (phase !== 'bet' && phase !== 'done')) return;
-    if (bank < ROOMS.high.min) { say('You need $' + ROOMS.high.min + ' to sit at the high-roller table.', 'lose'); render(); checkSal(); return; }
+    if (bank < ROOMS.high.min) { say('You need $' + fm(ROOMS.high.min) + ' to sit at the high-roller table.', 'lose'); render(); checkSal(); return; }
     setRoom('high');
   }
   function toggleRoom() {
@@ -1164,7 +1165,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   function checkUnlock() {
     if (unlocked || clearedCount() < CORE.length || totalDebt() > 0 || totalBounty() > 0 || storyQ.length) return false;
     unlocked = true; save(); render();
-    showModal('The High-Roller Room is open', 'Every shark is paid off. A velvet rope lifts, and a card slides across the felt: "Six debts, six sharks, one name. Thank you for the entertainment. Upstairs the stakes are higher, and nobody lends. Mr. Gold." A door opens: a new table, $' + ROOMS.high.min + ' minimum, and no loan sharks allowed.',
+    showModal('The High-Roller Room is open', 'Every shark is paid off. A velvet rope lifts, and a card slides across the felt: "Six debts, six sharks, one name. Thank you for the entertainment. Upstairs the stakes are higher, and nobody lends. Mr. Gold." A door opens: a new table, $' + fm(ROOMS.high.min) + ' minimum, and no loan sharks allowed.',
       [{ label: 'Enter now', fn: enterHigh }, { label: 'Stay here for now', fn: checkSal, go: false }], false, 'neutral');
     return true;
   }
@@ -1174,9 +1175,9 @@ body::before { filter: brightness(var(--dimf, 1)); }
     SHARKS.forEach(function (s) {
       if (!shown(s)) return;
       var st = S[s.id], r = rateOf(s);
-      parts.push('<span class="tag debt">' + s.short + ' $' + st.debt + (r > 0 || s.id === 'clyde' ? ' +' + Math.round(r * 100) + '%' : '') + (s.id === 'tony' ? ' · due in ' + st.due : '') + '</span>');
+      parts.push('<span class="tag debt">' + s.short + ' $' + fm(st.debt) + (r > 0 || s.id === 'clyde' ? ' +' + Math.round(r * 100) + '%' : '') + (s.id === 'tony' ? ' · due in ' + st.due : '') + '</span>');
     });
-    SHARKS.forEach(function (s) { if (S[s.id].bounty > 0) parts.push('<span class="tag debt">' + s.short + ' bounty $' + S[s.id].bounty + '</span>'); });
+    SHARKS.forEach(function (s) { if (S[s.id].bounty > 0) parts.push('<span class="tag debt">' + s.short + ' bounty $' + fm(S[s.id].bounty) + '</span>'); });
     if (stakes && room === 'low') parts.push('<span class="tag wanted">High stakes</span>');
     if (backoff > 0) parts.push('<span class="tag debt">Bets capped: ' + backoff + ' hands</span>');
     if (wanted > 0) parts.push('<span class="tag wanted">Wanted x' + wanted + '</span>');
@@ -1187,7 +1188,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var betting = phase === 'bet' || phase === 'done';
     var pay = $('pay'), owedNow = visibleDebt() + totalBounty(), can = owedNow > 0 && bank > 0 && betting;
     pay.hidden = !can;
-    if (can) pay.textContent = 'Pay $' + owedNow;
+    if (can) pay.textContent = 'Pay $' + fm(owedNow);
     el.fleeBtn.hidden = !(betting && room === 'low' && totalDebt() > 0);
     $('sharkRow').hidden = !betting;
     el.sharkBtn.hidden = !(betting && room === 'low');
@@ -1266,7 +1267,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var tc = deck.length ? trueCount() : 0, r = Math.round(tc), mult = r <= 0 ? 1 : r === 1 ? 2 : r === 2 ? 4 : r === 3 ? 8 : 12;
     var unit = Math.max(MIN, Math.round(bank / 60 / MIN) * MIN), amt = mult === 1 ? MIN : unit * mult;
     amt = Math.min(amt, Math.floor(bank * 0.4 / MIN) * MIN, maxBet()); amt = Math.max(MIN, amt);
-    var heavy = mult > 1, txt = 'True count ' + fmtTC(tc) + '. ' + (heavy ? 'Bet heavy: $' + amt + '.' : (r < 0 ? 'Cold shoe, bet light: $' + amt + '.' : 'Neutral, bet light: $' + amt + '.'));
+    var heavy = mult > 1, txt = 'True count ' + fmtTC(tc) + '. ' + (heavy ? 'Bet heavy: $' + fm(amt) + '.' : (r < 0 ? 'Cold shoe, bet light: $' + fm(amt) + '.' : 'Neutral, bet light: $' + fm(amt) + '.'));
     if (susp >= 3) txt += ' The pit boss is watching, so mix in a few mid-size bets.';
     return { amt: amt, text: txt };
   }
@@ -1330,8 +1331,8 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var parts = [], h = hands[0].cards;
     if (pp > 0) {
       var r = evalLucky([h[0], h[1], dealer[0]]);
-      if (r) { bank += pp * (r[1] + 1); parts.push('Lucky Lucky: ' + r[0] + ' wins $' + (pp * r[1])); }
-      else parts.push('Lucky Lucky lost $' + pp);
+      if (r) { bank += pp * (r[1] + 1); parts.push('Lucky Lucky: ' + r[0] + ' wins $' + fm((pp * r[1]))); }
+      else parts.push('Lucky Lucky lost $' + fm(pp));
     }
     sideMsg = (interestMsg ? [interestMsg].concat(parts) : parts).join(' · ');
     save();
@@ -1412,15 +1413,15 @@ body::before { filter: brightness(var(--dimf, 1)); }
   function render() {
     lastAct = Date.now();
     fixStakes();
-    el.bank.textContent = '$' + bank;
+    el.bank.textContent = '$' + fm(bank);
     renderDebt();
     var betting = phase === 'bet' || phase === 'done';
     if (betting) {
       el.wlabel.textContent = (pp + t3) > 0 ? 'Bet + side bets' : 'Bet';
-      el.wager.textContent = '$' + bet + ((pp + t3) > 0 ? ' + $' + (pp + t3) : '');
+      el.wager.textContent = '$' + fm(bet) + ((pp + t3) > 0 ? ' + $' + fm((pp + t3)) : '');
     } else {
       el.wlabel.textContent = hands.length > 1 ? 'In play (' + hands.length + ' hands)' : 'In play';
-      el.wager.textContent = '$' + totalBets();
+      el.wager.textContent = '$' + fm(totalBets());
     }
     el.msg.textContent = msg;
     el.msg.className = 'msg' + (msgClass ? ' ' + msgClass : '');
@@ -1439,7 +1440,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
       kids[0].textContent = n > 1 ? 'Hand ' + (i + 1) : 'You';
       kids[1].textContent = cards.length ? (hideP === 0 ? '?' : label(s)) : '';
       kids[1].className = 'tot' + (s.total > 21 && hideP !== 0 ? ' bust' : '');
-      kids[2].textContent = h && (n > 1 || h.bet !== bet || !betting) ? '$' + h.bet : '';
+      kids[2].textContent = h && (n > 1 || h.bet !== bet || !betting) ? '$' + fm(h.bet) : '';
       var tag = h ? (h.result ? TAGS[h.result] : (h.bust ? 'Bust' : (h.charlie ? 'Charlie' : ''))) : '';
       kids[3].textContent = tag;
       kids[3].className = 'tag' + (h && (h.result === 'win' || h.result === 'bj' || h.charlie && !h.result) ? ' win' : (h && (h.result === 'lose' || h.bust) ? ' lose' : ''));
@@ -1460,21 +1461,21 @@ body::before { filter: brightness(var(--dimf, 1)); }
     chips.forEach(function (c, i) {
       var v = asc[i];
       c.dataset.v = String(v); c.textContent = v >= 1000 ? (v / 1000) + 'K' : String(v);
-      c.setAttribute('aria-label', '$' + v + ' chip');
+      c.setAttribute('aria-label', '$' + fm(v) + ' chip');
       c.disabled = v + pp + t3 > bank || (backoff > 0 && v > CHIPS[1]);
       c.setAttribute('aria-pressed', String(v === bet));
     });
     $('dustBtn').textContent = dustOn ? 'Dust: on' : 'Dust: off'; $('dustBtn').setAttribute('aria-pressed', String(dustOn));
     var bx = phase === 'bet' || phase === 'done', mxb = maxBet();
-    el.ppAmt.textContent = '$' + pp; el.ppBtn.setAttribute('aria-pressed', String(pp > 0));
-    el.t3Amt.textContent = '$' + t3; el.t3Btn.setAttribute('aria-pressed', String(t3 > 0));
+    el.ppAmt.textContent = '$' + fm(pp); el.ppBtn.setAttribute('aria-pressed', String(pp > 0));
+    el.t3Amt.textContent = '$' + fm(t3); el.t3Btn.setAttribute('aria-pressed', String(t3 > 0));
     var locked = S.viper.debt > 0;
     el.ppBtn.disabled = locked; el.t3Btn.disabled = locked;
     if (locked) { el.ppAmt.textContent = 'Held'; el.t3Amt.textContent = 'Held'; }
     el.deal.textContent = bank < MIN ? 'New game' : (phase === 'done' ? 'Deal next hand' : 'Deal');
 
     var ins = hands[0] ? Math.floor(hands[0].bet / 2) : 0;
-    el.insYes.textContent = 'Insure $' + ins;
+    el.insYes.textContent = 'Insure $' + fm(ins);
     el.insYes.disabled = bank < ins;
 
     var canAct = phase === 'play';
@@ -1483,7 +1484,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var cbet = (coachOn && (phase === 'bet' || phase === 'done') && bank >= MIN) ? coachBetAdvice() : null;
     var tcI = deck.length ? trueCount() : 0, insTip = (coachOn && phase === 'insure') ? (tcI >= 3 ? 'True count ' + fmtTC(tcI) + ': take insurance.' : 'True count ' + fmtTC(tcI) + ': skip insurance.') : '';
     $('coachTip').textContent = recA ? 'Basic strategy: ' + recA : (cbet ? cbet.text : insTip);
-    $('coachBet').hidden = !(cbet && cbet.amt !== bet); if (cbet) $('coachBet').textContent = 'Bet $' + cbet.amt;
+    $('coachBet').hidden = !(cbet && cbet.amt !== bet); if (cbet) $('coachBet').textContent = 'Bet $' + fm(cbet.amt);
     el.insYes.classList.toggle('rec', !!insTip && tcI >= 3); el.insNo.classList.toggle('rec', !!insTip && tcI < 3);
     ['hit', 'stand', 'dbl', 'spl'].forEach(function (id) { el[id].classList.toggle('rec', recA === ({ hit: 'hit', stand: 'stand', dbl: 'double', spl: 'split' })[id]); });
     el.hit.disabled = !canAct;
@@ -1540,24 +1541,24 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var net = back - staked;
     if (t3 > 0) {
       var bnote;
-      if (d > 21) { var bp = bustItPay(dealer.length); bank += t3 * (bp + 1); bnote = 'Bust-It: dealer busts on ' + dealer.length + ' cards, wins $' + (t3 * bp); }
-      else bnote = 'Bust-It lost $' + t3;
+      if (d > 21) { var bp = bustItPay(dealer.length); bank += t3 * (bp + 1); bnote = 'Bust-It: dealer busts on ' + dealer.length + ' cards, wins $' + fm((t3 * bp)); }
+      else bnote = 'Bust-It lost $' + fm(t3);
       sideMsg = sideMsg ? sideMsg + ' \u00b7 ' + bnote : bnote;
     }
 
     if (hands.length === 1) {
       var h0 = hands[0], r0 = h0.result;
-      if (r0 === 'bj') say('Blackjack pays 2:1! You win $' + net, 'win');
-      else if (r0 === 'win' && h0.charlie) say('Five-card Charlie! You win $' + net, 'win');
-      else if (r0 === 'win') say(d > 21 ? 'Dealer busts. You win $' + net : 'You win $' + net, 'win');
+      if (r0 === 'bj') say('Blackjack pays 2:1! You win $' + fm(net), 'win');
+      else if (r0 === 'win' && h0.charlie) say('Five-card Charlie! You win $' + fm(net), 'win');
+      else if (r0 === 'win') say(d > 21 ? 'Dealer busts. You win $' + fm(net) : 'You win $' + fm(net), 'win');
       else if (r0 === 'push') say(dbj ? 'Both have blackjack. Push.' : 'Push. Bet returned.', '');
-      else if (h0.bust) say('Bust. You lose $' + staked, 'lose');
-      else if (dbj) say('Dealer has blackjack. You lose $' + staked, 'lose');
-      else say('Dealer wins. You lose $' + staked, 'lose');
+      else if (h0.bust) say('Bust. You lose $' + fm(staked), 'lose');
+      else if (dbj) say('Dealer has blackjack. You lose $' + fm(staked), 'lose');
+      else say('Dealer wins. You lose $' + fm(staked), 'lose');
     } else {
       var tally = 'Won ' + w + ', lost ' + l + (p ? ', pushed ' + p : '') + '. ';
-      if (net > 0) say(tally + 'Net +$' + net, 'win');
-      else if (net < 0) say(tally + 'Net -$' + (-net), 'lose');
+      if (net > 0) say(tally + 'Net +$' + fm(net), 'win');
+      else if (net < 0) say(tally + 'Net -$' + fm((-net)), 'lose');
       else say(tally + 'Even.', '');
     }
     hands.forEach(function (h) {
@@ -1570,7 +1571,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (net > 0) { ST.curW++; ST.curL = 0; ST.bestStreak = Math.max(ST.bestStreak, ST.curW); }
     else if (net < 0) { ST.curL++; ST.curW = 0; }
     if (ST.curW >= 5) { ST.curW = 0; flashHole = true; streakNote = 'Five wins in a row. The dealer wipes his brow and loosens his collar.'; }
-    if (ST.curL >= 5) { ST.curL = 0; var gift = MIN * 3; bank += gift; streakNote = 'A stranger at the rail slides you $' + gift + '. "Looked like you needed it."'; }
+    if (ST.curL >= 5) { ST.curL = 0; var gift = MIN * 3; bank += gift; streakNote = 'A stranger at the rail slides you $' + fm(gift) + '. "Looked like you needed it."'; }
     if (streakNote) sideMsg = sideMsg ? sideMsg + ' \u00b7 ' + streakNote : streakNote;
     showHole = false; saveStats();
     if (bank < MIN) say('Out of chips.', 'lose');
@@ -1629,12 +1630,12 @@ body::before { filter: brightness(var(--dimf, 1)); }
       if (s.id === 'tony') { st.due--; if (st.due <= 0) { blindNext = true; st.due = 5; } }
     });
     var notes = [];
-    if (visibleDebt() > 0) notes.push('Interest: you now owe $' + visibleDebt());
+    if (visibleDebt() > 0) notes.push('Interest: you now owe $' + fm(visibleDebt()));
     if (blindNext) notes.push('Big Tony says this hand is blind');
     var hunters = SHARKS.filter(function (s) { return S[s.id].bounty > 0; });
     if (room === 'low' && hunters.length && Math.random() < 0.15) {
       var hs = hunters[Math.floor(Math.random() * hunters.length)], cut = Math.min(bank, Math.max(10, Math.ceil(bank * 0.15)));
-      if (cut > 0) { bank -= cut; notes.push(hs.short + '\'s guys found you: -$' + cut); }
+      if (cut > 0) { bank -= cut; notes.push(hs.short + '\'s guys found you: -$' + fm(cut)); }
     }
     return notes;
   }
@@ -1648,14 +1649,14 @@ body::before { filter: brightness(var(--dimf, 1)); }
   }
   function toggleStakes() {
     if ((phase !== 'bet' && phase !== 'done') || room !== 'low' || !stakesUnlocked || derby.phase === 'run') return;
-    if (!stakes && bank < ROOMS.mid.min * 2) { say('You need at least $' + (ROOMS.mid.min * 2) + ' for higher stakes.', 'lose'); render(); return; }
+    if (!stakes && bank < ROOMS.mid.min * 2) { say('You need at least $' + fm((ROOMS.mid.min * 2)) + ' for higher stakes.', 'lose'); render(); return; }
     stakes = !stakes; applyRoom(); pp = 0; t3 = 0; bet = curCfg().bet; if (bet > bank) bet = bestChip();
-    say(stakes ? 'Higher stakes: $' + MIN + ' minimum.' : 'Back to the low-stakes bets.', ''); save(); render();
+    say(stakes ? 'Higher stakes: $' + fm(MIN) + ' minimum.' : 'Back to the low-stakes bets.', ''); save(); render();
   }
   function checkStakes() {
     if (stakesUnlocked || bank < STAKES_UNLOCK) return false;
     stakesUnlocked = true; save(); render();
-    showModal('Higher stakes unlocked', 'You are up to $' + bank + ', and the dealer lifts a rope. You can now play with $' + ROOMS.mid.chips.join(', $') + ' chips and bigger side bets. Use the "Raise stakes" button any time, and drop back down whenever you like.',
+    showModal('Higher stakes unlocked', 'You are up to $' + fm(bank) + ', and the dealer lifts a rope. You can now play with $' + ROOMS.mid.chips.map(fm).join(', $') + ' chips and bigger side bets. Use the "Raise stakes" button any time, and drop back down whenever you like.',
       [{ label: 'Raise stakes now', fn: function () { if (!stakes) toggleStakes(); } }, { label: 'Maybe later', fn: function () { checkSal(); }, go: false }], true, 'neutral');
     return true;
   }
@@ -1714,7 +1715,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var betting = (phase === 'bet' || phase === 'done') && !wheel.busy;
     var sideOn = wheel.pick !== 'any';
     if (sideOn && wheel.side > bank - bet) { var okS = WSIDES.filter(function (v) { return v <= bank - bet; }); wheel.side = okS.length ? okS[okS.length - 1] : 0; }
-    $('wSide').hidden = !sideOn || wheel.side <= 0; $('wSide').disabled = !betting; $('wSide').textContent = 'Side stake on ' + (sideOn ? WPICKS[wheel.pick].name : '') + ': $' + wheel.side + ' (tap to change)';
+    $('wSide').hidden = !sideOn || wheel.side <= 0; $('wSide').disabled = !betting; $('wSide').textContent = 'Side stake on ' + (sideOn ? WPICKS[wheel.pick].name : '') + ': $' + fm(wheel.side) + ' (tap to change)';
     Array.prototype.forEach.call($('wPick').children, function (b) {
       var k = b.dataset.pick; b.disabled = !betting;
       if (k === 'bust') b.textContent = 'Side: Bust cover x' + BUST_K; else if (k !== 'any') b.textContent = 'Side: ' + WPICKS[k].name + ' ' + pickPay(k) + '\u00d7';
@@ -1723,7 +1724,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     $('wSub').textContent = wheel.busy ? 'Spinning…' : 'Pick a bet, then spin. Land on the star for 10x.' + (wheelFav() ? ' Debt odds: the sharks sweeten the game while you owe.' : '');
     $('wBig').textContent = wheel.big; $('wBig').className = 'wbig' + (wheel.bigCls ? ' ' + wheel.bigCls : '');
     var m = $('wMsg'); m.textContent = wheel.msg; m.className = 'msg dmsg' + (wheel.cls ? ' ' + wheel.cls : '');
-    $('wWager').textContent = '$' + bet;
+    $('wWager').textContent = '$' + fm(bet);
     var box = $('wChips'), sg = CHIPS.join(',');
     if (wheel.sig !== sg) {
       wheel.sig = sg; box.textContent = '';
@@ -1734,9 +1735,9 @@ body::before { filter: brightness(var(--dimf, 1)); }
       });
     }
     Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !betting || v > bank; b.setAttribute('aria-pressed', String(v === bet)); });
-    $('wAll').disabled = !betting || bank < MIN; $('wAll').textContent = 'All in: $' + bank;
+    $('wAll').disabled = !betting || bank < MIN; $('wAll').textContent = 'All in: $' + fm(bank);
     var go = $('wGo'); go.disabled = !betting || bank < bet + (sideOn ? wheel.side : 0) || bank < MIN;
-    go.textContent = wheel.busy ? 'Spinning…' : 'Spin for $' + bet + (sideOn && wheel.side > 0 ? ' + $' + wheel.side + ' side' : '');
+    go.textContent = wheel.busy ? 'Spinning…' : 'Spin for $' + fm(bet) + (sideOn && wheel.side > 0 ? ' + $' + fm(wheel.side) + ' side' : '');
     Array.prototype.forEach.call($('wPay').children, function (r) { r.className = 'wpr' + (wheel.hit === parseFloat(r.dataset.m) ? ' hit' : ''); });
   }
   async function wheelGo() {
@@ -1767,18 +1768,18 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var mainBack = Math.floor(stake * mult) + cover, back = mainBack + sideBack, net = back - stake - sideAmt;
     bank += back; wheel.hit = wedge; wheel.busy = false; phase = 'done';
     var mainNet = mainBack - stake, mainWedgeNet = Math.floor(stake * mult) - stake;
-    if (mult === 10) { wheel.big = 'JACKPOT! +$' + mainNet; wheel.bigCls = ''; }
+    if (mult === 10) { wheel.big = 'JACKPOT! +$' + fm(mainNet); wheel.bigCls = ''; }
     else if (mult === 0) { wheel.big = 'Bust.'; wheel.bigCls = 'lose'; }
     else if (mult === 1) { wheel.big = 'Bet back.'; }
-    else if (mult < 1) { wheel.big = 'Half back. -$' + (-mainNet); wheel.bigCls = 'lose'; }
-    else { wheel.big = mult + 'x! +$' + mainNet; }
+    else if (mult < 1) { wheel.big = 'Half back. -$' + fm((-mainNet)); wheel.bigCls = 'lose'; }
+    else { wheel.big = mult + 'x! +$' + fm(mainNet); }
     var sideTxt = '';
     if (called) {
-      wheel.big = calledHit ? (wheel.pick === 'bust' ? 'Bust cover! Refunded $' + cover : 'Side bet hit! +$' + (sideBack - sideAmt)) : wheel.big;
+      wheel.big = calledHit ? (wheel.pick === 'bust' ? 'Bust cover! Refunded $' + fm(cover) : 'Side bet hit! +$' + fm((sideBack - sideAmt))) : wheel.big;
       if (calledHit) wheel.bigCls = '';
-      sideTxt = 'Main: ' + (mainNet >= 0 ? '+$' + mainNet : '-$' + (-mainNet)) + ' \u00b7 Side on ' + WPICKS[wheel.pick].name + ': ' + (calledHit ? (sideBack - sideAmt >= 0 ? '+$' + (sideBack - sideAmt) : '-$' + (sideAmt - sideBack)) : '-$' + sideAmt) + ' \u00b7 ';
+      sideTxt = 'Main: ' + (mainNet >= 0 ? '+$' + fm(mainNet) : '-$' + fm((-mainNet))) + ' \u00b7 Side on ' + WPICKS[wheel.pick].name + ': ' + (calledHit ? (sideBack - sideAmt >= 0 ? '+$' + fm((sideBack - sideAmt)) : '-$' + fm((sideAmt - sideBack))) : '-$' + fm(sideAmt)) + ' \u00b7 ';
     }
-    wheel.msg = (wheel.msg ? wheel.msg + ' \u00b7 ' : '') + sideTxt + (net > 0 ? 'Net won $' + net + '.' : net < 0 ? 'Net lost $' + (-net) + '.' : 'Net even.');
+    wheel.msg = (wheel.msg ? wheel.msg + ' \u00b7 ' : '') + sideTxt + (net > 0 ? 'Net won $' + fm(net) + '.' : net < 0 ? 'Net lost $' + fm((-net)) + '.' : 'Net even.');
     if (wheel.blessHit) { wheel.blessHit = false; wheel.msg += ' The shark owed you one.'; }
     wheel.cls = net > 0 ? 'win' : net < 0 ? 'lose' : '';
     if (bet > bank) bet = bank >= MIN ? CHIPS.filter(function (v) { return v <= bank; })[0] || MIN : bet;
@@ -1867,7 +1868,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     $('pSub').textContent = plinko.busy ? 'Dropping…' : 'Choose where to drop and how high, then drop the ball.' + (wheelFav() ? ' Debt odds: slots pay more while you owe.' : '');
     $('pBig').textContent = plinko.big; $('pBig').className = 'wbig' + (plinko.bigCls ? ' ' + plinko.bigCls : '');
     var m = $('pMsg'); m.textContent = plinko.msg; m.className = 'msg dmsg' + (plinko.cls ? ' ' + plinko.cls : '');
-    $('pWager').textContent = '$' + bet;
+    $('pWager').textContent = '$' + fm(bet);
     var box = $('pChips'), sg = CHIPS.join(',');
     if (plinko.sig !== sg) {
       plinko.sig = sg; box.textContent = '';
@@ -1878,8 +1879,8 @@ body::before { filter: brightness(var(--dimf, 1)); }
       });
     }
     Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !betting || v > bank; b.setAttribute('aria-pressed', String(v === bet)); });
-    $('pAll').disabled = !betting || bank < MIN; $('pAll').textContent = 'All in: $' + bank;
-    var go = $('pGo'); go.disabled = !betting || bank < bet || bank < MIN; go.textContent = plinko.busy ? 'Dropping…' : 'Drop for $' + bet;
+    $('pAll').disabled = !betting || bank < MIN; $('pAll').textContent = 'All in: $' + fm(bank);
+    var go = $('pGo'); go.disabled = !betting || bank < bet || bank < MIN; go.textContent = plinko.busy ? 'Dropping…' : 'Drop for $' + fm(bet);
   }
   function plinkoAnimate(U) {
     return new Promise(function (resolve) {
@@ -1912,10 +1913,10 @@ body::before { filter: brightness(var(--dimf, 1)); }
     await plinkoAnimate(U);
     var back = Math.floor(stake * mult), net = back - stake;
     bank += back; plinko.hit = k; plinko.busy = false; phase = 'done';
-    plinko.big = mult >= 1 ? (mult >= 10 ? 'BIG HIT! ' : '') + pFmt(mult) + 'x  +$' + net : pFmt(mult) + 'x  -$' + (-net);
+    plinko.big = mult >= 1 ? (mult >= 10 ? 'BIG HIT! ' : '') + pFmt(mult) + 'x  +$' + fm(net) : pFmt(mult) + 'x  -$' + fm((-net));
     if (back === stake) plinko.big = pFmt(mult) + 'x  Bet back.';
     plinko.bigCls = net < 0 ? 'lose' : '';
-    plinko.msg = (plinko.msg ? plinko.msg + ' \u00b7 ' : '') + (net > 0 ? 'Won $' + net + '.' : net < 0 ? 'Lost $' + (-net) + '.' : 'Even.');
+    plinko.msg = (plinko.msg ? plinko.msg + ' \u00b7 ' : '') + (net > 0 ? 'Won $' + fm(net) + '.' : net < 0 ? 'Lost $' + fm((-net)) + '.' : 'Even.');
     plinko.cls = net > 0 ? 'win' : net < 0 ? 'lose' : '';
     if (bet > bank) bet = bank >= MIN ? CHIPS.filter(function (v) { return v <= bank; })[0] || MIN : bet;
     plinko.ball = null; save(); plinkoBuild(); render();
@@ -1967,7 +1968,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     $('bPZone').classList.toggle('win', bac.hit === 'p'); $('bBZone').classList.toggle('win', bac.hit === 'b');
     $('bBig').textContent = bac.big; $('bBig').className = 'wbig' + (bac.bigCls ? ' ' + bac.bigCls : '');
     var m = $('bMsg'); m.textContent = bac.msg; m.className = 'msg dmsg' + (bac.cls ? ' ' + bac.cls : '');
-    $('bWager').textContent = '$' + bet;
+    $('bWager').textContent = '$' + fm(bet);
     var box = $('bChips'), sg = CHIPS.join(',');
     if (bac.sig !== sg) {
       bac.sig = sg; box.textContent = '';
@@ -1978,8 +1979,8 @@ body::before { filter: brightness(var(--dimf, 1)); }
       });
     }
     Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !betting || v > bank; b.setAttribute('aria-pressed', String(v === bet)); });
-    $('bAll').disabled = !betting || bank < MIN; $('bAll').textContent = 'All in: $' + bank;
-    var go = $('bGo'); go.disabled = !betting || bank < bet || bank < MIN; go.textContent = bac.busy ? 'Dealing…' : 'Deal $' + bet + ' on ' + (bac.pick === 'player' ? 'Player' : bac.pick === 'banker' ? 'Banker' : 'Tie');
+    $('bAll').disabled = !betting || bank < MIN; $('bAll').textContent = 'All in: $' + fm(bank);
+    var go = $('bGo'); go.disabled = !betting || bank < bet || bank < MIN; go.textContent = bac.busy ? 'Dealing…' : 'Deal $' + fm(bet) + ' on ' + (bac.pick === 'player' ? 'Player' : bac.pick === 'banker' ? 'Banker' : 'Tie');
   }
   function bacShow(node, c) { var e = cardEl(c, false, true); e.classList.add('flipin'); node.appendChild(e); }
   async function bacGo() {
@@ -2017,7 +2018,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var nat = (bacTot(P.slice(0, 2)) >= 8 || bacTot(B.slice(0, 2)) >= 8) ? ' (natural)' : '';
     bac.big = (winner === 'tie' ? 'TIE ' + pt : (winner === 'player' ? 'PLAYER ' + pt + ' beats ' + bt : 'BANKER ' + bt + ' beats ' + pt)) + nat;
     bac.bigCls = '';
-    bac.msg = (bac.msg ? bac.msg + ' \u00b7 ' : '') + (net > 0 ? 'You won $' + net + '.' : net < 0 ? 'You lost $' + (-net) + '.' : 'Bet returned.');
+    bac.msg = (bac.msg ? bac.msg + ' \u00b7 ' : '') + (net > 0 ? 'You won $' + fm(net) + '.' : net < 0 ? 'You lost $' + fm((-net)) + '.' : 'Bet returned.');
     bac.cls = net > 0 ? 'win' : net < 0 ? 'lose' : '';
     if (bet > bank) bet = bank >= MIN ? CHIPS.filter(function (v) { return v <= bank; })[0] || MIN : bet;
     save(); render();
@@ -2090,7 +2091,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   function rlPlace(k) {
     if (rl.busy || (phase !== 'bet' && phase !== 'done')) return;
     var v = rlBet;
-    if (rlTotal() + v > bank) { rl.msg = 'Not enough chips for another $' + v + '.'; rl.cls = 'lose'; render(); return; }
+    if (rlTotal() + v > bank) { rl.msg = 'Not enough chips for another $' + fm(v) + '.'; rl.cls = 'lose'; render(); return; }
     rl.bets[k] = (rl.bets[k] || 0) + v; rl.stack.push([k, v]); rl.hit = -1; rl.msg = ''; rl.cls = '';
     render();
   }
@@ -2146,7 +2147,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
       var k = b.dataset.k, a = rl.bets[k] || 0;
       b.lastChild.textContent = a ? rlAbbr(a) : '';
       b.classList.toggle('win', rl.hit >= 0 && rlWins(k, rl.hit));
-      b.setAttribute('aria-label', (b.dataset.lab || b.firstChild.textContent) + (a ? ', $' + a + ' bet' : ''));
+      b.setAttribute('aria-label', (b.dataset.lab || b.firstChild.textContent) + (a ? ', $' + fm(a) + ' bet' : ''));
     });
     rlLayoutCorners();
     if (rl.sig !== sg) {
@@ -2162,7 +2163,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var lastTot = 0; if (rl.last) for (var lk in rl.last) lastTot += rl.last[lk];
     $('rUndo').disabled = !betting || !rl.stack.length; $('rClear').disabled = !betting || !rl.stack.length;
     $('rRepeat').disabled = !betting || tot > 0 || !lastTot || lastTot > bank;
-    var go = $('rGo'); go.disabled = !betting || tot < MIN || tot > bank; go.textContent = rl.busy ? 'Spinning…' : tot > 0 ? 'Spin $' + tot : 'Place a bet';
+    var go = $('rGo'); go.disabled = !betting || tot < MIN || tot > bank; go.textContent = rl.busy ? 'Spinning…' : tot > 0 ? 'Spin $' + fm(tot) : 'Place a bet';
     if (!rl.busy) rlDraw(rl.angle, rl.ball >= 0 ? RL_ORDER.indexOf(rl.ball) * RL_STEP : null, 0.67);
   }
   async function rlGo() {
@@ -2189,7 +2190,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     rl.hist.push(num); if (rl.hist.length > 60) rl.hist.shift();
     try { localStorage.setItem('pocket-bj-rl', JSON.stringify(rl.hist)); } catch (e) {}
     rl.big = num + ' ' + (num === 0 ? 'GREEN' : RL_RED[num] ? 'RED' : 'BLACK'); rl.bigCls = '';
-    rl.msg = (rl.msg ? rl.msg + ' \u00b7 ' : '') + (net > 0 ? 'You won $' + net + '.' : net < 0 ? (back > 0 ? 'You got $' + back + ' back and lost $' + (-net) + '.' : 'You lost $' + (-net) + '.') : 'You got your bets back.');
+    rl.msg = (rl.msg ? rl.msg + ' \u00b7 ' : '') + (net > 0 ? 'You won $' + fm(net) + '.' : net < 0 ? (back > 0 ? 'You got $' + fm(back) + ' back and lost $' + fm((-net)) + '.' : 'You lost $' + fm((-net)) + '.') : 'You got your bets back.');
     rl.cls = net > 0 ? 'win' : net < 0 ? 'lose' : '';
     save(); render();
     afterHand(function () { if (!checkStakes()) checkSal(); });
@@ -2230,7 +2231,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   }
   function restartMenu() {
     showModal('Restart the game?', 'Keep your unlocked rooms and loan shark history, or wipe everything and start brand new?',
-      [{ label: 'Fresh stack, keep unlocks', sub: '$' + START + ' chips, all debts and bounties cleared', fn: function () { restartGame(false); } },
+      [{ label: 'Fresh stack, keep unlocks', sub: '$' + fm(START) + ' chips, all debts and bounties cleared', fn: function () { restartGame(false); } },
        { label: 'Wipe everything', sub: 'Also resets unlocks and paid-off sharks', go: false, fn: function () { restartGame(true); } },
        { label: 'Cancel', go: false, fn: function () {} }], true, 'neutral');
   }
@@ -2397,9 +2398,9 @@ body::before { filter: brightness(var(--dimf, 1)); }
     $('ticker').textContent = derby.ticker;
     var dm = $('dmsg'); dm.textContent = derby.result; dm.className = 'msg dmsg' + (derby.resultClass ? ' ' + derby.resultClass : '');
     $('dsub').textContent = running ? 'They are off!' : (done ? 'Tap Next race, or tap a bug to post new odds.' : (derby.pick < 0 ? 'Tap a bug to bet on it.' : 'You picked ' + ROACHES[derby.pick].name + ': ' + oddsText(derby.pick) + '.'));
-    $('dwager').textContent = '$' + bet + (derby.prop > 0 ? ' + $' + derby.prop : '');
+    $('dwager').textContent = '$' + fm(bet) + (derby.prop > 0 ? ' + $' + fm(derby.prop) : '');
     $('dlabel').textContent = derby.prop > 0 ? 'Bet + stomp' : 'Bet';
-    $('dTipAmt').textContent = derby.tipBug >= 0 ? 'Bought' : '$' + tipFee();
+    $('dTipAmt').textContent = derby.tipBug >= 0 ? 'Bought' : '$' + fm(tipFee());
     $('dFormAmt').textContent = derby.betType === 'place' ? 'Top 3' : 'Win';
     $('dForm').disabled = running; $('dTip').disabled = running;
     var sig = CHIPS.join(','), box = $('dChips');
@@ -2415,13 +2416,13 @@ body::before { filter: brightness(var(--dimf, 1)); }
       var v = parseInt(b.dataset.v, 10);
       b.disabled = running || v > bank || (derby.tipBug >= 0 && v > derby.tipBet); b.setAttribute('aria-pressed', String(v === bet));
     });
-    $('dProp').setAttribute('aria-pressed', String(derby.prop > 0)); $('dPropAmt').textContent = '$' + derby.prop; $('dProp').disabled = running;
+    $('dProp').setAttribute('aria-pressed', String(derby.prop > 0)); $('dPropAmt').textContent = '$' + fm(derby.prop); $('dProp').disabled = running;
     var go = $('dGo'), kind = derby.betType === 'place' ? ' top 3' : '';
     if (running) { go.disabled = true; go.textContent = 'Racing…'; }
     else if (done) { go.disabled = false; go.textContent = 'Next race'; }
     else if (derby.pick < 0) { go.disabled = true; go.textContent = 'Pick a bug'; }
     else if (bank < bet + derby.prop || bank < MIN) { go.disabled = true; go.textContent = 'Not enough chips'; }
-    else { go.disabled = false; go.textContent = 'Start race: $' + bet + ' on ' + ROACHES[derby.pick].name + kind; }
+    else { go.disabled = false; go.textContent = 'Start race: $' + fm(bet) + ' on ' + ROACHES[derby.pick].name + kind; }
   }
   var TIP_BONUS = 1.25;
   function tipFee() { var m = derby.truth ? derby.multW[derby.truth.winner] : 3; return Math.max(MIN, Math.round(bet * m * 0.6 * Math.pow(1.5, derby.tipStreak) / MIN) * MIN); }
@@ -2430,15 +2431,15 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (derby.phase === 'done') { derby.pick = -1; newRace(); render(); }
     if (derby.tipBug >= 0) { showModal('Slippery Sid', 'You already bought a tip for this race: ' + ROACHES[derby.tipBug].name + '. Sid does not give refunds.', [{ label: 'OK', fn: function () {} }], true, 'neutral'); return; }
     var fee = tipFee();
-    showModal('Slippery Sid, the bookie', 'Psst. For $' + fee + ' I whisper which bug wins this race. The race is fixed and my tip is never wrong. The price follows the bug\'s odds and your bet, and climbs if you buy back to back. You cannot raise your bet above its current size after paying. Bet the max chip on the fixed bug and I even bump the payout 25%. No refunds.',
-      [{ label: 'Buy the tip: $' + fee, sub: bank >= fee + bet ? '' : 'You need $' + (fee + bet) + ' to buy it and still bet.', disabled: bank < fee + bet, fn: function () { buyTip(fee); } },
+    showModal('Slippery Sid, the bookie', 'Psst. For $' + fm(fee) + ' I whisper which bug wins this race. The race is fixed and my tip is never wrong. The price follows the bug\'s odds and your bet, and climbs if you buy back to back. You cannot raise your bet above its current size after paying. Bet the max chip on the fixed bug and I even bump the payout 25%. No refunds.',
+      [{ label: 'Buy the tip: $' + fm(fee), sub: bank >= fee + bet ? '' : 'You need $' + fm((fee + bet)) + ' to buy it and still bet.', disabled: bank < fee + bet, fn: function () { buyTip(fee); } },
        { label: 'No thanks', go: false, fn: function () {} }], true, 'neutral');
   }
   function buyTip(fee) {
     if (derby.phase !== 'bet' || bank < fee + bet) return;
     bank -= fee; var pick = derby.truth.winner;
     derby.tipBug = pick; derby.pick = pick; derby.tipBet = bet;
-    derby.ticker = 'Sid whispers: "' + ROACHES[pick].name + '. You didn\'t hear it from me." (-$' + fee + ')';
+    derby.ticker = 'Sid whispers: "' + ROACHES[pick].name + '. You didn\'t hear it from me." (-$' + fm(fee) + ')';
     save(); render();
   }
   function goPressed() {
@@ -2487,20 +2488,20 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var board = R.fin.slice(0, PLACES).map(function (i, k) { return ordinal(k) + ' ' + ROACHES[i].name; }).join(' \u00b7 ');
     if (derby.betType === 'place') {
       got = place >= 0 && place < PLACES;
-      if (got) { var wp = Math.floor(bet * derby.multP[derby.pick]); bank += wp; pays = wp - bet; derby.result = photo + ROACHES[derby.pick].name + ' finished ' + ordinal(place) + '! You win $' + pays; derby.resultClass = 'win'; }
-      else { derby.result = (derby.pick === derby.stomped ? ROACHES[derby.pick].name + ' got stomped. ' : ROACHES[derby.pick].name + ' missed the top 3. ') + 'You lose $' + bet; derby.resultClass = 'lose'; }
+      if (got) { var wp = Math.floor(bet * derby.multP[derby.pick]); bank += wp; pays = wp - bet; derby.result = photo + ROACHES[derby.pick].name + ' finished ' + ordinal(place) + '! You win $' + fm(pays); derby.resultClass = 'win'; }
+      else { derby.result = (derby.pick === derby.stomped ? ROACHES[derby.pick].name + ' got stomped. ' : ROACHES[derby.pick].name + ' missed the top 3. ') + 'You lose $' + fm(bet); derby.resultClass = 'lose'; }
     } else if (derby.pick === W) {
       var win = Math.floor(bet * derby.multW[W] * ((derby.tipBug === W && bet === CHIPS[0]) ? TIP_BONUS : 1)); bank += win; pays = win - bet;
-      derby.result = photo + name + ' wins! You win $' + pays; derby.resultClass = 'win';
+      derby.result = photo + name + ' wins! You win $' + fm(pays); derby.resultClass = 'win';
     } else if (derby.pick === derby.stomped) {
-      derby.result = name + ' wins, and ' + ROACHES[derby.pick].name + ' got stomped. You lose $' + bet; derby.resultClass = 'lose';
+      derby.result = name + ' wins, and ' + ROACHES[derby.pick].name + ' got stomped. You lose $' + fm(bet); derby.resultClass = 'lose';
     } else {
-      derby.result = photo + name + ' wins. You lose $' + bet; derby.resultClass = 'lose';
+      derby.result = photo + name + ' wins. You lose $' + fm(bet); derby.resultClass = 'lose';
     }
     parts.push(board);
     if (derby.prop > 0) {
-      if (derby.stomped >= 0) { bank += derby.prop * STOMP_MULT; parts.push('Boot Stomp paid $' + (derby.prop * (STOMP_MULT - 1))); }
-      else parts.push('No boot fell. Stomp lost $' + derby.prop);
+      if (derby.stomped >= 0) { bank += derby.prop * STOMP_MULT; parts.push('Boot Stomp paid $' + fm((derby.prop * (STOMP_MULT - 1)))); }
+      else parts.push('No boot fell. Stomp lost $' + fm(derby.prop));
     }
     derby.ticker = parts.join(' \u00b7 ');
     if (bet + derby.prop > bank) { derby.prop = 0; }
@@ -2627,7 +2628,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     $('vHintTxt').textContent = hold && vp.hintText ? vp.hintText : '';
     var bn = $('vBanner'); bn.textContent = vp.banner; bn.className = 'vbanner' + (vp.banner ? ' show ' + vp.bannerCls : '');
     var dm = $('vMsg'); dm.textContent = vp.result; dm.className = 'msg dmsg' + (vp.resultClass ? ' ' + vp.resultClass : '');
-    $('vWager').textContent = '$' + vpBet;
+    $('vWager').textContent = '$' + fm(vpBet);
     if (vpBet > bank) vpBet = vpBestChip();
     var box = $('vChips'), sig = BIG_CHIPS.join(',');
     if (vp.sig !== sig) {
@@ -2651,7 +2652,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
         b.disabled = D.state !== 'pick'; b.appendChild(cardEl(c, !(D.state === 'result'), true));
         b.addEventListener('click', function () { vpPick(q); }); pk.appendChild(b);
       });
-      $('vDblTxt').textContent = D.state === 'pick' ? 'The dealer shows this card. Pick a card on the right. Higher than the dealer doubles your $' + vp.win + '. Lower loses it. A tie keeps it.' : D.msg;
+      $('vDblTxt').textContent = D.state === 'pick' ? 'The dealer shows this card. Pick a card on the right. Higher than the dealer doubles your $' + fm(vp.win) + '. Lower loses it. A tie keeps it.' : D.msg;
     }
     var go = $('vGo'), alt = $('vAlt'), hint = $('vHint');
     hint.hidden = !hold; alt.hidden = true;
@@ -2659,12 +2660,12 @@ body::before { filter: brightness(var(--dimf, 1)); }
     else if (anim) { go.disabled = true; go.textContent = vp.draw ? 'Drawing…' : 'Dealing…'; }
     else if (dbl) {
       var D2 = vp.dbl;
-      if (D2.state === 'pick') { go.disabled = true; go.textContent = 'Pick a card above'; alt.hidden = false; alt.textContent = 'Collect $' + vp.win; }
-      else if (vp.win > 0 && D2.times < 3) { go.disabled = false; go.textContent = 'Double again: risk $' + vp.win; alt.hidden = false; alt.textContent = 'Collect $' + vp.win; }
-      else { go.disabled = false; go.textContent = 'Deal again: $' + vpBet; }
+      if (D2.state === 'pick') { go.disabled = true; go.textContent = 'Pick a card above'; alt.hidden = false; alt.textContent = 'Collect $' + fm(vp.win); }
+      else if (vp.win > 0 && D2.times < 3) { go.disabled = false; go.textContent = 'Double again: risk $' + fm(vp.win); alt.hidden = false; alt.textContent = 'Collect $' + fm(vp.win); }
+      else { go.disabled = false; go.textContent = 'Deal again: $' + fm(vpBet); }
     }
-    else if (bank < Math.max(vpBet, MIN)) { go.disabled = true; go.textContent = 'Not enough chips'; if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + vp.win; } }
-    else { go.disabled = false; go.textContent = (done ? 'Deal again: $' : 'Deal: $') + vpBet; if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + vp.win; } }
+    else if (bank < Math.max(vpBet, MIN)) { go.disabled = true; go.textContent = 'Not enough chips'; if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + fm(vp.win); } }
+    else { go.disabled = false; go.textContent = (done ? 'Deal again: $' : 'Deal: $') + fm(vpBet); if (done && vp.win > 0) { alt.hidden = false; alt.textContent = 'Double up: risk $' + fm(vp.win); } }
     $('vSides').hidden = hint.hidden && alt.hidden;
   }
   function vpBurst(big) {
@@ -2712,10 +2713,10 @@ body::before { filter: brightness(var(--dimf, 1)); }
       var m = vpMult(idx), got = vpBet * m; bank += got;
       if (m === 1) { vp.result = VP_PAY[idx][0] + '. Your bet comes back.'; vp.resultClass = ''; }
       else {
-        vp.win = got; vp.result = VP_PAY[idx][0] + '! You win $' + (got - vpBet) + '.'; vp.resultClass = 'win';
-        vpShowBanner(VP_PAY[idx][0].toUpperCase() + '  +$' + (got - vpBet), idx <= 3 ? 'big' : 'mid', idx <= 3);
+        vp.win = got; vp.result = VP_PAY[idx][0] + '! You win $' + fm((got - vpBet)) + '.'; vp.resultClass = 'win';
+        vpShowBanner(VP_PAY[idx][0].toUpperCase() + '  +$' + fm((got - vpBet)), idx <= 3 ? 'big' : 'mid', idx <= 3);
       }
-    } else { vp.result = 'No win. You lose $' + vpBet + '.'; vp.resultClass = 'lose'; }
+    } else { vp.result = 'No win. You lose $' + fm(vpBet) + '.'; vp.resultClass = 'lose'; }
     if (vpBet > bank) vpBet = vpBestChip();
     save(); render();
     if (vp.win === 0) vpFinish();
@@ -2731,9 +2732,9 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var D = vp.dbl; if (!D || D.state !== 'pick') return;
     D.chosen = q; D.state = 'result';
     var a = vpRank(D.picks[q]), b = vpRank(D.dealer);
-    if (a > b) { bank += vp.win; vp.win *= 2; D.times++; D.msg = 'Higher! Your win doubles to $' + vp.win + '.'; vp.resultClass = 'win'; if (D.times >= 3) D.msg += ' That is the limit.'; vpShowBanner('DOUBLE!  $' + vp.win, 'big', true); }
-    else if (a === b) { D.msg = 'Tie. Your $' + vp.win + ' is safe.'; vp.resultClass = ''; }
-    else { bank -= vp.win; D.msg = 'Lower. The $' + vp.win + ' is gone.'; vp.resultClass = 'lose'; vp.win = 0; vp.phase = 'done'; vp.result = D.msg; }
+    if (a > b) { bank += vp.win; vp.win *= 2; D.times++; D.msg = 'Higher! Your win doubles to $' + fm(vp.win) + '.'; vp.resultClass = 'win'; if (D.times >= 3) D.msg += ' That is the limit.'; vpShowBanner('DOUBLE!  $' + fm(vp.win), 'big', true); }
+    else if (a === b) { D.msg = 'Tie. Your $' + fm(vp.win) + ' is safe.'; vp.resultClass = ''; }
+    else { bank -= vp.win; D.msg = 'Lower. The $' + fm(vp.win) + ' is gone.'; vp.resultClass = 'lose'; vp.win = 0; vp.phase = 'done'; vp.result = D.msg; }
     if (bank < 0) bank = 0;
     save(); render();
     if (vp.win === 0) vpFinish();
@@ -2744,7 +2745,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (phase !== 'bet' && phase !== 'done') return;
     if (bank < MIN) {
       bank = START; bet = 25; pp = 0; t3 = 0; save();
-      hands = []; dealer = []; sideMsg = ''; say('Fresh stack of $' + START + '. Pick a chip and deal.', '');
+      hands = []; dealer = []; sideMsg = ''; say('Fresh stack of $' + fm(START) + '. Pick a chip and deal.', '');
       phase = 'bet'; render(); return;
     }
     var dropped = (bet + pp + t3 > bank && (pp > 0 || t3 > 0));
@@ -2787,8 +2788,8 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (take && bank >= ins) { bank -= ins; insBet = ins; }
     var note = '';
     if (insBet) {
-      if (isBJ(dealer)) { bank += insBet * 3; note = 'Insurance pays $' + (insBet * 2); }
-      else note = 'Insurance lost $' + insBet;
+      if (isBJ(dealer)) { bank += insBet * 3; note = 'Insurance pays $' + fm((insBet * 2)); }
+      else note = 'Insurance lost $' + fm(insBet);
     }
     if (note) sideMsg = sideMsg ? sideMsg + ' · ' + note : note;
     save();
@@ -2823,7 +2824,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var t = score(h.cards).total;
     if (t > 21) h.bust = true;
     h.done = true;
-    say(h.bust ? 'Doubled and busted with ' + t + '.' : 'Doubled: one card only. You have ' + t + ' with $' + h.bet + ' on the line.', h.bust ? 'lose' : '');
+    say(h.bust ? 'Doubled and busted with ' + t + '.' : 'Doubled: one card only. You have ' + t + ' with $' + fm(h.bet) + ' on the line.', h.bust ? 'lose' : '');
     render();
     await sleep(700);
     advance();
@@ -2920,7 +2921,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   function statsMenu() {
     if (phase !== 'bet' && phase !== 'done') return;
     var pct = function (a, b) { return b ? Math.round(a * 100 / b) + '%' : '-'; };
-    showModal('The Ledger', 'Hands played: ' + ST.hands + '\nWon ' + ST.won + ' \u00b7 Lost ' + ST.lost + ' \u00b7 Pushed ' + ST.pushed + '  (' + pct(ST.won, ST.hands) + ' wins)\nBlackjacks: ' + ST.bj + ' \u00b7 Busts: ' + ST.busts + '\nBiggest win: $' + ST.bigWin + ' \u00b7 Biggest loss: $' + ST.bigLoss + '\nBest win streak: ' + ST.bestStreak + '\nShoes shuffled: ' + ST.shoes + ' \u00b7 Times the pit boss backed you off: ' + ST.spotted + '\nStory chapters: ' + storyCount() + ' of ' + CORE.length + ' \u00b7 Daily streak: ' + DAILY.streak + '\nPlayed by basic strategy: ' + pct(ST.decOk, ST.dec) + ' of ' + ST.dec + ' decisions',
+    showModal('The Ledger', 'Hands played: ' + ST.hands + '\nWon ' + ST.won + ' \u00b7 Lost ' + ST.lost + ' \u00b7 Pushed ' + ST.pushed + '  (' + pct(ST.won, ST.hands) + ' wins)\nBlackjacks: ' + ST.bj + ' \u00b7 Busts: ' + ST.busts + '\nBiggest win: $' + fm(ST.bigWin) + ' \u00b7 Biggest loss: $' + fm(ST.bigLoss) + '\nBest win streak: ' + ST.bestStreak + '\nShoes shuffled: ' + ST.shoes + ' \u00b7 Times the pit boss backed you off: ' + ST.spotted + '\nStory chapters: ' + storyCount() + ' of ' + CORE.length + ' \u00b7 Daily streak: ' + DAILY.streak + '\nPlayed by basic strategy: ' + pct(ST.decOk, ST.dec) + ' of ' + ST.dec + ' decisions',
       [{ label: 'Close', fn: function () {} }], true, 'neutral');
   }
   /* Easter egg: in the High-Roller Room, tap the gold "High-Roller Room" tag seven times (within eight seconds) to find the Golden Bean. $10,000, once per game. */
