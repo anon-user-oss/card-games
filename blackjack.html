@@ -774,7 +774,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   var ROOMS = {
     low:  { min: 10,  chips: [10, 25, 50, 100],     sides: [0, 5, 10, 25],    bet: 25 },
     mid:  { min: 50,  chips: [50, 100, 250, 500],   sides: [0, 10, 25, 50],   bet: 50 },
-    high: { min: 250, chips: [250, 1000, 5000, 10000], sides: [0, 100, 500, 1000], bet: 250 }
+    high: { min: 1000000, chips: [1000000, 5000000, 10000000, 100000000], sides: [0, 1000000, 5000000, 10000000], bet: 1000000 }
   };
   var STAKES_UNLOCK = 1000; // chips needed to open the higher-stakes bets
   var MIN = 10, CHIPS = [100, 50, 25, 10], SIDE_STEPS = [0, 5, 10, 25];
@@ -857,7 +857,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
       var sd = parseInt(localStorage.getItem('pocket-bj-debt'), 10); if (sd > 0) S.sal.debt = sd; // old single-shark save
     }
     var mj = localStorage.getItem('pocket-bj-meta');
-    if (mj) { var m = JSON.parse(mj); unlocked = !!m.unlocked; cleared = m.cleared || {}; if (m.room === 'high' && unlocked) room = 'high'; stakesUnlocked = !!m.stakesUnlocked || bank >= STAKES_UNLOCK; stakes = !!m.stakes && stakesUnlocked && bank >= ROOMS.mid.min * 2; }
+    if (mj) { var m = JSON.parse(mj); unlocked = !!m.unlocked; cleared = m.cleared || {}; if (m.room === 'high' && unlocked && bank >= ROOMS.high.min) room = 'high'; stakesUnlocked = !!m.stakesUnlocked || bank >= STAKES_UNLOCK; stakes = !!m.stakes && stakesUnlocked && bank >= ROOMS.mid.min * 2; }
   } catch (e) {}
   applyRoom();
   if (room === 'high') bet = ROOMS.high.bet; else if (stakes) bet = ROOMS.mid.bet;
@@ -1252,7 +1252,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     return 'hit';
   }
   function maxBet() {
-    var cap = Math.min(bank - pp - t3, room === 'high' ? 10000 : CHIPS[0] * 10);
+    var cap = Math.min(bank - pp - t3, room === 'high' ? 100000000 : CHIPS[0] * 10);
     if (backoff > 0) cap = Math.min(cap, CHIPS[1]);
     return Math.floor(cap / MIN) * MIN;
   }
@@ -1460,7 +1460,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var asc = CHIPS.slice().reverse();
     chips.forEach(function (c, i) {
       var v = asc[i];
-      c.dataset.v = String(v); c.textContent = v >= 1000 ? (v / 1000) + 'K' : String(v);
+      c.dataset.v = String(v); c.textContent = v >= 1000000 ? (v / 1000000) + 'M' : v >= 1000 ? (v / 1000) + 'K' : String(v);
       c.setAttribute('aria-label', '$' + fm(v) + ' chip');
       c.disabled = v + pp + t3 > bank || (backoff > 0 && v > CHIPS[1]);
       c.setAttribute('aria-pressed', String(v === bet));
@@ -1729,7 +1729,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (wheel.sig !== sg) {
       wheel.sig = sg; box.textContent = '';
       CHIPS.slice().reverse().forEach(function (v) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = v >= 1000 ? (v / 1000) + 'K' : String(v);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = rlChipLabel(v);
         b.addEventListener('click', function () { if (wheel.busy || (phase !== 'bet' && phase !== 'done')) return; bet = v; render(); });
         box.appendChild(b);
       });
@@ -1873,7 +1873,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (plinko.sig !== sg) {
       plinko.sig = sg; box.textContent = '';
       CHIPS.slice().reverse().forEach(function (v) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = v >= 1000 ? (v / 1000) + 'K' : String(v);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = rlChipLabel(v);
         b.addEventListener('click', function () { if (plinko.busy || (phase !== 'bet' && phase !== 'done')) return; bet = v; render(); });
         box.appendChild(b);
       });
@@ -1973,7 +1973,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (bac.sig !== sg) {
       bac.sig = sg; box.textContent = '';
       CHIPS.slice().reverse().forEach(function (v) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = v >= 1000 ? (v / 1000) + 'K' : String(v);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = rlChipLabel(v);
         b.addEventListener('click', function () { if (bac.busy || (phase !== 'bet' && phase !== 'done')) return; bet = v; render(); });
         box.appendChild(b);
       });
@@ -2407,7 +2407,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (derby.sig !== sig) {
       derby.sig = sig; box.textContent = '';
       CHIPS.slice().reverse().forEach(function (v) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = v >= 1000 ? (v / 1000) + 'K' : String(v);
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = String(v); b.textContent = rlChipLabel(v);
         b.addEventListener('click', function () { if (derby.phase === 'run') return; bet = v; if (bet + derby.prop > bank) derby.prop = 0; render(); });
         box.appendChild(b);
       });
