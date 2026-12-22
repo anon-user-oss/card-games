@@ -2034,7 +2034,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   var RL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
   var BIG_CHIPS = [1000000, 5000000, 10000000], RL_STEP = Math.PI * 2 / 37, RL_RED = {}, RL_EVEN_MONEY = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 };
   [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36].forEach(function (n) { RL_RED[n] = 1; });
-  var rlBet = BIG_CHIPS[0];
+  var RL_CHIPS = BIG_CHIPS.concat([10000000000]), rlBet = BIG_CHIPS[0];
   var rl = { bets: {}, stack: [], last: null, busy: false, angle: 0, ball: -1, hist: [], hit: -1, msg: '', cls: '', big: '', bigCls: '', sig: '' };
   try { var rh0 = JSON.parse(localStorage.getItem('pocket-bj-rl')); if (rh0 && rh0.length) rl.hist = rh0.slice(-40); } catch (e) {}
   function rlCol(n) { return n === 0 ? 'g' : RL_RED[n] ? 'r' : 'k'; }
@@ -2053,8 +2053,8 @@ body::before { filter: brightness(var(--dimf, 1)); }
   }
   function rlPay(k) { return k.charAt(0) === 'n' ? 35 : k.charAt(0) === 'q' ? 8 : RL_EVEN_MONEY[k] ? 1 : 2; }
   function rlTotal() { var t = 0; for (var k in rl.bets) t += rl.bets[k]; return t; }
-  function rlAbbr(v) { return v >= 1000000 ? (Math.round(v / 100000) / 10) + 'M' : v >= 1000 ? (Math.round(v / 100) / 10) + 'K' : String(v); }
-  function rlChipLabel(v) { return v >= 1000000 ? (v / 1000000) + 'M' : v >= 1000 ? (v / 1000) + 'K' : String(v); }
+  function rlAbbr(v) { return v >= 1000000000 ? (Math.round(v / 100000000) / 10) + 'B' : v >= 1000000 ? (Math.round(v / 100000) / 10) + 'M' : v >= 1000 ? (Math.round(v / 100) / 10) + 'K' : String(v); }
+  function rlChipLabel(v) { return v >= 1000000000 ? (v / 1000000000) + 'B' : v >= 1000000 ? (v / 1000000) + 'M' : v >= 1000 ? (v / 1000) + 'K' : String(v); }
   function rlBuild() {
     var grid = $('rGrid'), out = $('rOut');
     function cell(parent, k, label, cls, col, row) {
@@ -2136,8 +2136,8 @@ body::before { filter: brightness(var(--dimf, 1)); }
   function renderRl() {
     var betting = (phase === 'bet' || phase === 'done') && !rl.busy;
     if (!rl.busy && rlTotal() > bank) { rl.bets = {}; rl.stack = []; }
-    if (rlBet > bank) { var rb = BIG_CHIPS.filter(function (c) { return c <= bank; }); rlBet = rb.length ? rb[rb.length - 1] : BIG_CHIPS[0]; }
-    var tot = rlTotal(), box = $('rChips'), sg = BIG_CHIPS.join(',');
+    if (rlBet > bank) { var rb = RL_CHIPS.filter(function (c) { return c <= bank; }); rlBet = rb.length ? rb[rb.length - 1] : RL_CHIPS[0]; }
+    var tot = rlTotal(), box = $('rChips'), sg = RL_CHIPS.join(',');
     $('rSub').textContent = rl.busy ? 'No more bets…' : (bank < BIG_CHIPS[0] ? 'High-roller table: the smallest chip is $1,000,000.' : 'Pick a chip, tap the board to place it, then spin.') + (wheelFav() ? ' Debt odds: a zero returns half of your even-money bets.' : '');
     $('rHist').textContent = '';
     rl.hist.slice(-16).forEach(function (n) { var d = document.createElement('span'); d.className = rlCol(n); d.textContent = n; $('rHist').appendChild(d); });
@@ -2152,7 +2152,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     rlLayoutCorners();
     if (rl.sig !== sg) {
       rl.sig = sg; box.textContent = '';
-      BIG_CHIPS.forEach(function (v) {
+      RL_CHIPS.forEach(function (v) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'chip mega'; b.dataset.v = String(v); b.textContent = rlChipLabel(v);
         b.setAttribute('aria-label', (v / 1000000) + ' million dollar chip');
         b.addEventListener('click', function () { if (rl.busy || (phase !== 'bet' && phase !== 'done')) return; rlBet = v; render(); });
