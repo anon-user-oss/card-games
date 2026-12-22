@@ -2034,7 +2034,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   var RL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
   var BIG_CHIPS = [1000000, 5000000, 10000000], RL_STEP = Math.PI * 2 / 37, RL_RED = {}, RL_EVEN_MONEY = { red: 1, black: 1, odd: 1, even: 1, low: 1, high: 1 };
   [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36].forEach(function (n) { RL_RED[n] = 1; });
-  var RL_CHIPS = BIG_CHIPS.concat([10000000000]), rlBet = BIG_CHIPS[0];
+  var RL_CHIPS = BIG_CHIPS.concat([1000000000, 10000000000]), rlBet = BIG_CHIPS[0];
   var rl = { bets: {}, stack: [], last: null, busy: false, angle: 0, ball: -1, hist: [], hit: -1, msg: '', cls: '', big: '', bigCls: '', sig: '' };
   try { var rh0 = JSON.parse(localStorage.getItem('pocket-bj-rl')); if (rh0 && rh0.length) rl.hist = rh0.slice(-40); } catch (e) {}
   function rlCol(n) { return n === 0 ? 'g' : RL_RED[n] ? 'r' : 'k'; }
