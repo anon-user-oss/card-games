@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Million Dollar Hot Seat</title>
+<style>
+:root{--gold:#ffc83d;--green:#1fa653;--red:#d0342c;--orange:#ff9a1f;--line:rgba(255,255,255,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#03061f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;font-size:clamp(13px,2.3vmin,30px)}
+body{background:radial-gradient(ellipse at 50% -10%,#1d3db0 0%,#0a1550 48%,#03061f 100%) fixed}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:1.2vmin 2vmin 2vmin}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:.8vmin}
+.hdr .ttl{font-weight:800;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;font-size:.95em;text-align:center;flex:1}
+.hdr .hr{display:flex;align-items:center;gap:.6em}
+.menu{color:#9fb0ff;text-decoration:none;font-size:.85em;white-space:nowrap}
+.mini{background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:.6em;padding:.35em .7em;font-size:.75em}
+.cd{font-size:.8em;color:#bcd0ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd.nye{color:var(--gold);font-weight:800;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+.teams{display:flex;gap:.8vmin;flex-wrap:wrap;justify-content:center;margin:.4vmin 0 1.2vmin}
+.tchip{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:.8em;padding:.35em .9em;display:flex;gap:.7em;align-items:baseline}
+.tchip.on{border-color:var(--gold);background:rgba(255,200,61,.18)}
+.tchip b{color:var(--gold)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vmin}
+h1{font-size:2.6em;margin:.1em 0;color:var(--gold);text-transform:uppercase;letter-spacing:.03em}
+h2{font-size:1.6em;margin:.2em 0}
+.sub{color:#bcd0ff;margin:0}
+.card{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:1em;padding:1.2em;width:min(100%,46em)}
+.btn{appearance:none;border:2px solid var(--line);background:rgba(255,255,255,.1);border-radius:999px;padding:.7em 1.6em;font-size:1em;font-weight:700}
+.btn.gold{background:linear-gradient(#ffd96a,#e9a712);color:#2a1b00;border-color:#fff3b8}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.big{font-size:1.25em;padding:.8em 2em}
+.row{display:flex;gap:1em;justify-content:center;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}
+.seg button{background:rgba(255,255,255,.08);border:2px solid var(--line);border-radius:999px;padding:.5em 1.2em;font-weight:700}
+.seg button.on{background:var(--gold);color:#2a1b00;border-color:#fff3b8}
+input[type=text],input[type=number]{background:rgba(0,0,0,.35);border:2px solid var(--line);border-radius:.7em;color:#fff;padding:.6em .8em;font-size:1em;width:100%;font-family:inherit}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.6em;margin-top:.8em}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.6em 0;border-top:1px solid var(--line);text-align:left}
+.tg:first-of-type{border-top:0}
+.sw{width:3.2em;height:1.8em;border-radius:1em;background:rgba(255,255,255,.15);border:2px solid var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:.1em;left:.1em;width:1.3em;height:1.3em;border-radius:50%;background:#bcd0ff;transition:.15s}
+.sw.on{background:var(--gold)}
+.sw.on::after{left:1.5em;background:#2a1b00}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5em,1fr));gap:1.2vmin;width:min(100%,70em)}
+.cat{background:linear-gradient(#10248a,#08104a);border:2px solid var(--gold);border-radius:1em;padding:1em .6em;font-weight:700;display:flex;flex-direction:column;gap:.3em;align-items:center}
+.cat .e{font-size:2em}
+.cat.rnd{background:linear-gradient(#ffd96a,#e9a712);color:#2a1b00}
+.stage{flex:1;display:flex;gap:2vmin;min-height:0}
+.main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vmin;min-width:0}
+.qbox{background:linear-gradient(#0f2290,#08104a);border:.25em solid var(--gold);border-radius:2em;padding:1em 1.6em;font-size:1.45em;font-weight:700;text-align:center;line-height:1.3;min-height:3.6em;display:flex;align-items:center;justify-content:center}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:1em;color:#bcd0ff;font-size:.9em}
+.meta b{color:var(--gold)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:1.4vmin}
+.ans{appearance:none;display:flex;align-items:center;gap:.7em;text-align:left;background:linear-gradient(#0f2290,#08104a);border:.2em solid #6f86ff;border-radius:999px;padding:.7em 1.2em;font-size:1.15em;font-weight:600;min-height:2.9em}
+.ans b{color:var(--gold);font-size:1.1em}
+.ans:disabled{opacity:1;cursor:default}
+.ans.sel{background:linear-gradient(#ffb64d,#e57d00);color:#2a1500;border-color:#fff3b8}
+.ans.sel b{color:#2a1500}
+.ans.right{background:linear-gradient(#34d374,#13873e);border-color:#d6ffe4;animation:flash .5s 3}
+.ans.wrong{background:linear-gradient(#f0605a,#a82019);border-color:#ffd6d3}
+.ans.hide{visibility:hidden}
+@keyframes flash{50%{filter:brightness(1.6)}}
+.lifes{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.life{appearance:none;border:.2em solid var(--gold);border-radius:999px;background:rgba(0,0,0,.35);padding:.45em 1.3em;font-weight:800;font-size:.95em}
+.life:disabled{opacity:.3;border-color:#888;text-decoration:line-through;cursor:default}
+.panel{background:rgba(0,0,0,.45);border:2px solid var(--gold);border-radius:1.2em;padding:.9em 1.2em;text-align:center;display:flex;flex-direction:column;gap:.7em;align-items:center}
+.panel .big{font-size:1.4em;font-weight:800}
+.panel.good .big{color:#6df09c}
+.panel.bad .big{color:#ff8e88}
+.ladder{width:min(24vw,17em);display:flex;flex-direction:column;gap:.35em;justify-content:center}
+.rung{display:flex;justify-content:space-between;align-items:center;padding:.4em .8em;border-radius:.6em;background:rgba(255,255,255,.06);color:#9fb0ff;font-weight:700}
+.rung.safe{color:#fff}
+.rung.done{opacity:.45}
+.rung.cur{background:var(--gold);color:#2a1b00}
+.rung b{font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;background:rgba(2,5,25,.88);display:flex;align-items:center;justify-content:center;z-index:20;padding:3vmin}
+.ovc{background:#0a1550;border:.2em solid var(--gold);border-radius:1.2em;padding:1.4em;width:min(100%,38em);text-align:center;display:flex;flex-direction:column;gap:1em}
+.bars{display:flex;gap:1em;justify-content:center;align-items:flex-end;height:11em}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3em;height:100%;width:4em}
+.bar i{display:block;width:100%;background:linear-gradient(#ffd96a,#e9a712);border-radius:.4em .4em 0 0;min-height:.2em}
+.cnts{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em}
+.cnt{display:flex;flex-direction:column;align-items:center;gap:.4em}
+.cnt button{width:100%;padding:.5em;border-radius:.6em;border:2px solid var(--line);background:rgba(255,255,255,.1);font-size:1.1em;font-weight:800}
+.ftime{font-size:4em;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.big-money{font-size:3.2em;font-weight:900;color:var(--gold)}
+.lb{display:flex;align-items:center;gap:1em;padding:.7em .4em;border-top:1px solid var(--line);text-align:left}
+.lb:first-child{border-top:0}
+.lb .pos{font-size:1.6em;width:1.6em;text-align:center}
+.lb .nm{flex:1;font-weight:700;font-size:1.15em}
+.lb .sc{font-size:1.5em;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.muted{color:#9fb0ff;font-size:.85em}
+@media (orientation:portrait){
+  html,body{font-size:clamp(13px,3.4vmin,26px)}
+  .ladder{display:none}
+  .answers{grid-template-columns:1fr}
+  .qbox{font-size:1.25em}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== Data ===== */
+const CATS = [
+  ['Countries & Geography','\u{1F30D}'],['Cars','\u{1F697}'],['History','\u{1F3DB}\uFE0F'],['Food & Drink','\u{1F355}'],
+  ['Science & Nature','\u{1F52C}'],['Movies, Music & Pop Culture','\u{1F3AC}'],["New Year's & Holidays",'\u{1F386}'],
+  ['Sports','\u{1F3C6}'],['Technology','\u{1F4BB}'],['Inventions & Timelines','\u{1F4A1}'],['Firsts','\u2B50'],
+  ['Presidents & World Leaders','\u{1F5F3}\uFE0F'],['Jewish Culture & Israel','\u2721\uFE0F']
+];
+/* [category, rung 1-10, question, correct answer, wrong, wrong, wrong, optional "A" = adults only] */
+const Q = [
+/* 0 Countries & Geography */
+[0,1,"Which is the largest ocean on Earth?","The Pacific","The Atlantic","The Indian Ocean","The Arctic"],
+[0,1,"On which continent is Egypt?","Africa","Asia","Europe","South America"],
+[0,2,"What is the capital of France?","Paris","Lyon","Marseille","Nice"],
+[0,2,"Which country is shaped like a boot?","Italy","Spain","Greece","Portugal"],
+[0,3,"Which river runs through London?","The Thames","The Seine","The Danube","The Rhine"],
+[0,3,"What is the smallest country in the world by area?","Vatican City","Monaco","San Marino","Liechtenstein"],
+[0,4,"Which is the largest country in the world by area?","Russia","Canada","China","The United States"],
+[0,4,"Mount Kilimanjaro is in which country?","Tanzania","Kenya","Uganda","Ethiopia"],
+[0,5,"What is the capital of Australia?","Canberra","Sydney","Melbourne","Perth"],
+[0,5,"Which is the largest hot desert in the world?","The Sahara","The Gobi","The Kalahari","The Arabian Desert"],
+[0,6,"Which two countries share the longest international land border?","Canada and the United States","Russia and China","Argentina and Chile","India and Pakistan"],
+[0,6,"Which country has the most time zones when its overseas territories are counted?","France","Russia","The United States","The United Kingdom"],
+[0,7,"What is the capital of Turkey?","Ankara","Istanbul","Izmir","Antalya"],
+[0,7,"Which country has the most islands in the world?","Sweden","Indonesia","The Philippines","Japan"],
+[0,8,"Lake Baikal, the world's deepest lake, is in which country?","Russia","Canada","Kazakhstan","China"],
+[0,8,"Which strait runs through Istanbul and separates Europe from Asia?","The Bosphorus","The Strait of Hormuz","The Strait of Gibraltar","The Bering Strait"],
+[0,9,"What is the capital of Kazakhstan?","Astana","Almaty","Tashkent","Bishkek"],
+[0,9,"Which country's national flag is the only one that is not a four-sided shape?","Nepal","Bhutan","Sri Lanka","Cyprus"],
+[0,10,"What is the longest river in Europe?","The Volga","The Danube","The Rhine","The Dnieper"],
+[0,10,"Which country has the longest coastline in the world?","Canada","Russia","Indonesia","Australia"],
+/* 1 Cars */
+[1,1,"Which company makes the Mustang?","Ford","Chevrolet","Dodge","Toyota"],
+[1,1,"What do you call a car with no roof?","A convertible","A sedan","A hatchback","A minivan"],
+[1,2,"Which carmaker uses a prancing horse as its logo?","Ferrari","Lamborghini","Maserati","Audi"],
+[1,2,"Which carmaker's badge has four overlapping rings?","Audi","BMW","Mercedes-Benz","Volkswagen"],
+[1,3,"Which Japanese company makes the Corolla and the Camry?","Toyota","Honda","Nissan","Mazda"],
+[1,3,"What does the \"EV\" in EV stand for?","Electric vehicle","Extra velocity","Energy volt","Engine variant"],
+[1,4,"Which company makes the Model S, Model 3 and Model Y?","Tesla","Rivian","Lucid","Polestar"],
+[1,4,"Which carmaker has a raging bull as its logo?","Lamborghini","Ferrari","Bugatti","Porsche"],
+[1,5,"In which country is Volkswagen based?","Germany","Austria","Sweden","Czech Republic"],
+[1,5,"Which brand makes the Wrangler and the Grand Cherokee?","Jeep","Land Rover","Toyota","Ford"],
+[1,6,"Which Italian brand's logo features a trident?","Maserati","Alfa Romeo","Fiat","Pagani"],
+[1,6,"What does MPG measure?","How far a car goes on a gallon of fuel","Engine power","Top speed","Tire pressure"],
+[1,7,"Which car was first mass-produced on Henry Ford's assembly line?","The Model T","The Model A","The Mustang","The Thunderbird"],
+[1,7,"How long is the famous endurance race held at Le Mans, France?","24 hours","12 hours","6 hours","48 hours"],
+[1,8,"Which company makes the 911?","Porsche","Ferrari","Aston Martin","McLaren"],
+[1,8,"Which Swedish carmaker, famous for safety, was founded in 1927?","Volvo","Saab","Koenigsegg","Polestar"],
+[1,9,"The name Volkswagen means what in German?","The people's car","The fast car","The family wagon","The road king"],
+[1,9,"In what year was the first Ford Mustang released?","1964","1955","1969","1972"],
+[1,10,"Who founded Lamborghini, reportedly after a dispute with Enzo Ferrari?","Ferruccio Lamborghini","Ettore Bugatti","Battista Pininfarina","Giorgetto Giugiaro"],
+[1,10,"What is the name of the engine layout in a Subaru WRX, with cylinders lying flat?","A boxer engine","A V8","An inline-six","A rotary engine"],
+/* 2 History */
+[2,1,"Who was the first President of the United States?","George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"],
+[2,1,"Which ancient civilization built the pyramids of Giza?","The Egyptians","The Romans","The Greeks","The Mayans"],
+[2,2,"What ship carried the Pilgrims to America in 1620?","The Mayflower","The Santa Maria","The Endeavour","The Titanic"],
+[2,2,"Which famous ship sank in 1912 after hitting an iceberg?","The Titanic","The Lusitania","The Bismarck","The Mayflower"],
+[2,3,"Who gave the famous \"I Have a Dream\" speech?","Martin Luther King Jr.","Malcolm X","Frederick Douglass","Barack Obama"],
+[2,3,"In what year did Christopher Columbus first sail to the Americas?","1492","1392","1592","1776"],
+[2,4,"Which empire was ruled by Julius Caesar?","The Roman Empire","The Greek Empire","The Ottoman Empire","The Persian Empire"],
+[2,4,"What was the name of the first artificial satellite, launched in 1957?","Sputnik 1","Apollo 1","Explorer 1","Vostok 1"],
+[2,5,"In what year did World War II end?","1945","1939","1944","1950"],
+[2,5,"Who was the first person to walk on the Moon?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","John Glenn"],
+[2,6,"Which wall fell in 1989, symbolizing the end of the Cold War?","The Berlin Wall","The Great Wall of China","Hadrian's Wall","The Western Wall"],
+[2,6,"Which queen ruled Britain for 63 years in the 1800s?","Victoria","Elizabeth I","Anne","Mary"],
+[2,7,"Which ancient wonder stood in the harbor of Rhodes?","The Colossus","The Hanging Gardens","The Lighthouse of Alexandria","The Temple of Artemis"],
+[2,7,"What document did King John of England sign in 1215?","The Magna Carta","The Bill of Rights","The Domesday Book","The Mayflower Compact"],
+[2,8,"Which Norman duke won the Battle of Hastings in 1066?","William the Conqueror","Harold Godwinson","Richard the Lionheart","Henry V"],
+[2,8,"Which empire built Machu Picchu?","The Inca","The Aztec","The Maya","The Olmec"],
+[2,9,"The Boston Tea Party took place in which year?","1773","1765","1776","1783"],
+[2,9,"Which explorer led the first expedition to sail around the world, though he died on the way?","Ferdinand Magellan","Vasco da Gama","Francis Drake","James Cook"],
+[2,10,"Which treaty ended World War I with Germany in 1919?","The Treaty of Versailles","The Treaty of Paris","The Peace of Westphalia","The Treaty of Tordesillas"],
+[2,10,"Which Roman emperor made Christianity legal with the Edict of Milan in 313?","Constantine","Nero","Augustus","Diocletian"],
+/* 3 Food & Drink */
+[3,1,"Which fruit is dried to make raisins?","Grapes","Plums","Cherries","Figs"],
+[3,1,"Which food is made from milk and comes in cheddar and Swiss varieties?","Cheese","Butter","Yogurt","Cream"],
+[3,2,"Which country is pizza originally from?","Italy","France","Greece","Spain"],
+[3,2,"What is sushi traditionally made with?","Rice","Noodles","Bread","Potatoes"],
+[3,3,"What is guacamole mainly made from?","Avocado","Peas","Spinach","Cucumber"],
+[3,3,"Which vegetable is famous for making you cry when you chop it?","Onion","Carrot","Potato","Celery"],
+[3,4,"Which popular spice comes from tree bark and is rolled into sticks?","Cinnamon","Cloves","Nutmeg","Star anise"],
+[3,4,"What is the main ingredient in hummus?","Chickpeas","Lentils","Black beans","Soybeans"],
+[3,5,"Which nut is used to make marzipan?","Almonds","Walnuts","Cashews","Pecans"],
+[3,5,"What is the Japanese dish of thinly sliced raw fish called?","Sashimi","Tempura","Ramen","Teriyaki"],
+[3,6,"Which cheese is traditionally used in a Greek salad?","Feta","Mozzarella","Gouda","Brie"],
+[3,6,"What is the main ingredient in traditional Italian pesto?","Basil","Parsley","Spinach","Mint"],
+[3,7,"Which country does the dish paella come from?","Spain","Mexico","Italy","Portugal"],
+[3,7,"Which Mexican sauce is made with chilies and chocolate?","Mole","Salsa verde","Guacamole","Pico de gallo"],
+[3,7,"Which spirit is the base of a margarita?","Tequila","Rum","Vodka","Gin","A"],
+[3,8,"What is the national dish of Hungary, a paprika-spiced stew?","Goulash","Borscht","Pierogi","Schnitzel"],
+[3,8,"Which country produces the most coffee in the world?","Brazil","Colombia","Vietnam","Ethiopia"],
+[3,8,"Which grain is used to make Japanese sake?","Rice","Barley","Wheat","Corn","A"],
+[3,9,"Which Italian coffee drink is espresso \"stained\" with a dollop of milk foam?","A macchiato","A latte","A ristretto","An americano"],
+[3,9,"What is the Japanese dish of fermented soybeans known for its sticky, stringy texture?","Natto","Miso","Tofu","Tempeh"],
+[3,9,"Which three ingredients make a classic Negroni?","Gin, Campari and sweet vermouth","Vodka, Aperol and prosecco","Rum, lime and mint","Whiskey, bitters and sugar","A"],
+[3,10,"Which spice comes from the dried stigmas of a crocus flower?","Saffron","Turmeric","Cardamom","Sumac"],
+[3,10,"In which city was the Sazerac cocktail born?","New Orleans","New York","Chicago","San Francisco","A"],
+/* 4 Science & Nature */
+[4,1,"Which animal is known as the king of the jungle?","The lion","The tiger","The elephant","The gorilla"],
+[4,1,"How many legs does a spider have?","Eight","Six","Ten","Four"],
+[4,2,"What is the largest planet in our solar system?","Jupiter","Saturn","Neptune","Earth"],
+[4,2,"What is H2O more commonly known as?","Water","Salt","Hydrogen","Oxygen"],
+[4,3,"Which planet is known as the Red Planet?","Mars","Venus","Mercury","Jupiter"],
+[4,3,"What is the hardest natural substance?","Diamond","Gold","Iron","Quartz"],
+[4,4,"How many bones are in the adult human body?","206","106","306","412"],
+[4,4,"What is the closest star to Earth?","The Sun","Proxima Centauri","Sirius","Polaris"],
+[4,5,"What is the chemical symbol for gold?","Au","Ag","Gd","Go"],
+[4,5,"How many hearts does an octopus have?","Three","Two","One","Four"],
+[4,6,"What is the only mammal capable of true flight?","The bat","The flying squirrel","The sugar glider","The colugo"],
+[4,6,"What is the process plants use to make food from sunlight?","Photosynthesis","Respiration","Fermentation","Digestion"],
+[4,7,"What is the most abundant gas in Earth's atmosphere?","Nitrogen","Oxygen","Carbon dioxide","Argon"],
+[4,7,"Which planet has a day that is longer than its year?","Venus","Mercury","Mars","Neptune"],
+[4,8,"Roughly how fast does light travel?","300,000 km per second","30,000 km per second","3 million km per second","3,000 km per second"],
+[4,8,"What part of the cell is known as its powerhouse?","The mitochondria","The nucleus","The ribosome","The Golgi body"],
+[4,9,"Which element has the atomic number 1?","Hydrogen","Helium","Oxygen","Carbon"],
+[4,9,"What is the chemical symbol for tungsten?","W","T","Tu","Tn"],
+[4,10,"What is the name of the supercontinent that existed about 300 million years ago?","Pangaea","Gondwana","Laurasia","Rodinia"],
+[4,10,"What percentage of the solar system's mass is the Sun, roughly?","99.8%","90%","75%","50%"],
+/* 5 Movies, Music & Pop Culture */
+[5,1,"In Toy Story, what is the name of the toy cowboy?","Woody","Buzz","Rex","Slinky"],
+[5,1,"Which movie features a snowman named Olaf?","Frozen","Moana","Tangled","Brave"],
+[5,2,"In which movie series does a boy wizard attend Hogwarts?","Harry Potter","Percy Jackson","The Chronicles of Narnia","The Lord of the Rings"],
+[5,2,"Which band recorded the song \"Hey Jude\"?","The Beatles","The Rolling Stones","Queen","ABBA"],
+[5,3,"Which superhero is nicknamed the Caped Crusader?","Batman","Superman","Spider-Man","Iron Man"],
+[5,3,"In Finding Nemo, which fish friend has trouble remembering things?","Dory","Marlin","Bruce","Gill"],
+[5,4,"Who is known as the King of Pop?","Michael Jackson","Elvis Presley","Prince","Justin Timberlake"],
+[5,4,"In which movie must a ring be destroyed in the fires of Mount Doom?","The Lord of the Rings","Star Wars","Harry Potter","The Wizard of Oz"],
+[5,5,"Who directed Jaws, E.T. and Jurassic Park?","Steven Spielberg","George Lucas","James Cameron","Ridley Scott"],
+[5,5,"Which band is famous for the song \"Bohemian Rhapsody\"?","Queen","Led Zeppelin","The Who","Pink Floyd"],
+[5,6,"Which film won Best Picture for 1997 and told the story of a famous ship?","Titanic","The English Patient","Good Will Hunting","As Good as It Gets"],
+[5,6,"Which singer released the albums Fearless and 1989?","Taylor Swift","Katy Perry","Adele","Beyonc\u00e9"],
+[5,7,"In what year was the first Star Wars film released?","1977","1980","1975","1983"],
+[5,7,"Which singer is nicknamed Queen Bey?","Beyonc\u00e9","Rihanna","Adele","Lady Gaga"],
+[5,8,"Which 1999 film features a choice between a red pill and a blue pill?","The Matrix","Fight Club","Inception","Blade Runner"],
+[5,8,"Which band had members named Freddie, Brian, Roger and John?","Queen","The Beatles","Led Zeppelin","Genesis"],
+[5,9,"Which film won the first Academy Award for Best Animated Feature?","Shrek","Monsters, Inc.","Ice Age","Spirited Away"],
+[5,9,"Which Michael Jackson album is widely cited as the best-selling album of all time?","Thriller","Bad","Dangerous","Off the Wall"],
+[5,10,"Which of these films won 11 Academy Awards?","The Lord of the Rings: The Return of the King","Star Wars","Gladiator","Avatar"],
+[5,10,"Which band released the 1973 album The Dark Side of the Moon?","Pink Floyd","Led Zeppelin","Genesis","Yes"],
+/* 6 New Year's & Holidays */
+[6,1,"What do people shout at midnight on New Year's Eve?","Happy New Year!","Merry Christmas!","Happy Birthday!","Happy Halloween!"],
+[6,1,"Which holiday is celebrated on December 25th?","Christmas","Thanksgiving","Halloween","Easter"],
+[6,2,"What do many people make on New Year's Day to improve themselves?","Resolutions","Wishes on candles","Snow angels","Parades"],
+[6,2,"In which US city is a famous giant ball dropped on New Year's Eve?","New York City","Los Angeles","Chicago","Las Vegas"],
+[6,3,"Which song is traditionally sung at midnight on New Year's Eve?","Auld Lang Syne","Jingle Bells","Let It Snow","Happy Birthday"],
+[6,3,"On what date does the new year begin in the Gregorian calendar?","January 1","December 31","January 15","February 1"],
+[6,4,"In Spain, how many grapes are traditionally eaten at midnight on New Year's Eve?","12","7","10","24"],
+[6,4,"Which country is famous for its fireworks over Sydney Harbour at midnight?","Australia","New Zealand","Canada","Brazil"],
+[6,5,"Which Scottish poet wrote the poem behind \"Auld Lang Syne\"?","Robert Burns","Walter Scott","Dylan Thomas","Robert Louis Stevenson"],
+[6,5,"In what year did the Times Square ball first drop on New Year's Eve?","1907","1950","1920","1999"],
+[6,6,"Which ancient civilization is credited with the first recorded New Year celebrations, about 4,000 years ago?","The Babylonians","The Romans","The Egyptians","The Greeks"],
+[6,6,"Which food is traditionally eaten for luck on New Year's Day in the Southern US?","Black-eyed peas","Mashed potatoes","Macaroni","Cornflakes"],
+[6,7,"Which calendar, introduced by Julius Caesar in 45 BC, made January 1 the start of the year?","The Julian calendar","The Gregorian calendar","The Hebrew calendar","The Aztec calendar"],
+[6,7,"In Japan, a bell is rung how many times on New Year's Eve?","108","12","365","50"],
+[6,8,"How many animals are in the Chinese zodiac cycle?","12","10","8","15"],
+[6,8,"Which country celebrates the New Year festival called Hogmanay?","Scotland","Ireland","Wales","Norway"],
+[6,9,"In Denmark, what do people traditionally do with old plates on New Year's Eve?","Smash them against friends' doors","Bury them in the garden","Burn them in a fire","Paint them gold"],
+[6,9,"Which color do many Brazilians wear on New Year's Eve for peace?","White","Red","Yellow","Blue"],
+[6,10,"Which pope introduced the Gregorian calendar in 1582?","Gregory XIII","Gregory I","Julius II","Urban VIII"],
+[6,10,"What is the Persian New Year, celebrated at the spring equinox, called?","Nowruz","Diwali","Eid","Songkran"],
+/* 7 Sports */
+[7,1,"In which sport do you score a touchdown?","American football","Baseball","Soccer","Tennis"],
+[7,1,"How many players from one team are on the court at once in basketball?","Five","Six","Seven","Four"],
+[7,2,"Which sport is played at Wimbledon?","Tennis","Golf","Cricket","Rugby"],
+[7,2,"In which sport do players run around bases after hitting a ball with a bat?","Baseball","Basketball","Hockey","Golf"],
+[7,3,"How many rings are on the Olympic flag?","Five","Four","Six","Seven"],
+[7,3,"In golf, what is one stroke under par called?","A birdie","An eagle","A bogey","An albatross"],
+[7,4,"How many players from one team are on the field in soccer?","11","9","10","12"],
+[7,4,"Which sport uses a shuttlecock?","Badminton","Squash","Tennis","Table tennis"],
+[7,5,"Which country has won the most men's FIFA World Cups?","Brazil","Germany","Italy","Argentina"],
+[7,5,"How many points is a touchdown worth in American football, before the extra point?","6","7","3","5"],
+[7,6,"How long is a marathon?","26.2 miles","20 miles","30 miles","13.1 miles"],
+[7,6,"Which golf tournament is held every April at Augusta National?","The Masters","The Open","The US Open","The PGA Championship"],
+[7,7,"Which team did Michael Jordan win six NBA championships with?","The Chicago Bulls","The Los Angeles Lakers","The Boston Celtics","The Detroit Pistons"],
+[7,7,"What is the maximum score in a single game of ten-pin bowling?","300","200","250","350"],
+[7,8,"Which swimmer has won the most Olympic gold medals of all time?","Michael Phelps","Mark Spitz","Ian Thorpe","Ryan Lochte"],
+[7,8,"Which trophy is awarded to the NHL champion?","The Stanley Cup","The Lombardi Trophy","The Larry O'Brien Trophy","The Commissioner's Trophy"],
+[7,9,"Which baseball legend was nicknamed \"The Bambino\"?","Babe Ruth","Lou Gehrig","Ty Cobb","Joe DiMaggio"],
+[7,9,"How many Grand Slam singles titles did Serena Williams win?","23","18","20","25"],
+[7,10,"Which golfer holds the record for the most men's major championships, with 18?","Jack Nicklaus","Tiger Woods","Arnold Palmer","Gary Player"],
+[7,10,"The Claret Jug is awarded in which sport?","Golf","Cricket","Rugby","Tennis"],
+/* 8 Technology */
+[8,1,"Which company makes the iPhone?","Apple","Samsung","Google","Microsoft"],
+[8,1,"What is the name of Amazon's voice assistant?","Alexa","Siri","Cortana","Bixby"],
+[8,2,"Which social app has a ghost as its logo?","Snapchat","TikTok","Instagram","WhatsApp"],
+[8,2,"What does USB stand for?","Universal Serial Bus","Ultra Speed Bridge","United System Bus","Universal Signal Box"],
+[8,3,"What does CPU stand for?","Central Processing Unit","Computer Power Unit","Central Program Utility","Core Processing Unit"],
+[8,3,"What does GPS stand for?","Global Positioning System","General Position Signal","Global Pathfinder Service","Ground Positioning Satellite"],
+[8,4,"How many bits are in a byte?","8","4","16","10"],
+[8,4,"Which company owns YouTube?","Google","Meta","Microsoft","Amazon"],
+[8,5,"Which programming language shares its name with a large snake?","Python","Java","Ruby","Swift"],
+[8,5,"Who co-founded Microsoft with Paul Allen?","Bill Gates","Steve Jobs","Mark Zuckerberg","Jeff Bezos"],
+[8,6,"What does HTML stand for?","HyperText Markup Language","High Tech Modern Language","Hyperlink Text Mode Language","Home Tool Markup Language"],
+[8,6,"Which computer beat world chess champion Garry Kasparov in 1997?","Deep Blue","Watson","AlphaGo","HAL 9000"],
+[8,7,"Which company launched ChatGPT in 2022?","OpenAI","Google","Meta","Microsoft"],
+[8,7,"What does RAM stand for?","Random Access Memory","Read And Modify","Rapid Application Module","Run Active Memory"],
+[8,8,"Who created the Linux operating system?","Linus Torvalds","Dennis Ritchie","Tim Berners-Lee","Bill Gates"],
+[8,8,"What does LED stand for?","Light Emitting Diode","Low Energy Display","Laser Electronic Device","Light Electric Dot"],
+[8,9,"Moore's Law predicted that what would roughly double every two years?","Transistors on a chip","Internet speeds","Hard drive prices","Battery life"],
+[8,9,"Which company bought Android in 2005?","Google","Apple","Microsoft","Samsung"],
+[8,10,"Tim Berners-Lee invented the World Wide Web while working at which organization?","CERN","NASA","MIT","Bell Labs"],
+[8,10,"What was the first widely used graphical web browser, released in 1993?","Mosaic","Netscape Navigator","Internet Explorer","Chrome"],
+/* 9 Inventions & Timelines */
+[9,1,"Who invented the telephone?","Alexander Graham Bell","Thomas Edison","Nikola Tesla","Guglielmo Marconi"],
+[9,1,"Which inventor is famous for the light bulb?","Thomas Edison","Albert Einstein","Isaac Newton","Benjamin Franklin"],
+[9,2,"Which brothers made the first powered airplane flight in 1903?","The Wright brothers","The Montgolfier brothers","The Marx brothers","The Warner brothers"],
+[9,2,"Who is credited with inventing the printing press in Europe around 1440?","Johannes Gutenberg","Leonardo da Vinci","Galileo","Martin Luther"],
+[9,3,"Which of these was invented first?","The telephone","The radio","The television","The airplane"],
+[9,3,"In which century was the printing press invented in Europe?","The 15th","The 12th","The 18th","The 10th"],
+[9,4,"Who developed the first successful polio vaccine in 1955?","Jonas Salk","Louis Pasteur","Alexander Fleming","Edward Jenner"],
+[9,4,"Which scientist discovered penicillin in 1928?","Alexander Fleming","Marie Curie","Louis Pasteur","Joseph Lister"],
+[9,5,"Which was invented first?","The automobile","The airplane","The helicopter","The jet engine"],
+[9,5,"Who invented dynamite and later created the Nobel Prizes?","Alfred Nobel","Marie Curie","Nikola Tesla","Alexander Graham Bell"],
+[9,6,"Which inventor is credited with developing the practical alternating current (AC) electrical system?","Nikola Tesla","Thomas Edison","Henry Ford","Samuel Morse"],
+[9,6,"In which year was the first iPhone released?","2007","2001","2010","2004"],
+[9,7,"Which Italian inventor is credited with developing practical radio communication in the 1890s?","Guglielmo Marconi","Alessandro Volta","Luigi Galvani","Enrico Fermi"],
+[9,7,"Which fabric fastener was inspired by burrs stuck to a dog's fur?","Velcro","The zipper","The button","The snap"],
+[9,8,"Who invented the electric battery in 1800?","Alessandro Volta","Benjamin Franklin","Michael Faraday","Thomas Edison"],
+[9,8,"Which office product came from a not-very-sticky glue invented at 3M?","Post-it Notes","Paper clips","Sticky tape","Staplers"],
+[9,9,"In what year did Karl Benz patent his first practical gasoline-powered automobile?","1886","1903","1850","1920"],
+[9,9,"Who developed the first successful vaccine, for smallpox, in 1796?","Edward Jenner","Louis Pasteur","Jonas Salk","Robert Koch"],
+[9,10,"In what year did Alexander Graham Bell receive his famous telephone patent?","1876","1865","1889","1901"],
+[9,10,"Who is regarded as the first computer programmer, for her notes on Babbage's Analytical Engine?","Ada Lovelace","Grace Hopper","Hedy Lamarr","Mary Shelley"],
+/* 10 Firsts */
+[10,1,"The first Olympic Games in ancient times were held in which country?","Greece","Italy","Egypt","Turkey"],
+[10,1,"Who was the first Black president of the United States?","Barack Obama","Martin Luther King Jr.","Colin Powell","Jesse Jackson"],
+[10,2,"Who was the first person in space, in 1961?","Yuri Gagarin","Neil Armstrong","Alan Shepard","John Glenn"],
+[10,2,"Who was the first woman to fly solo across the Atlantic Ocean, in 1932?","Amelia Earhart","Bessie Coleman","Harriet Quimby","Jacqueline Cochran"],
+[10,3,"Who was the first woman to win a Nobel Prize?","Marie Curie","Mother Teresa","Jane Addams","Pearl Buck"],
+[10,3,"Who was the first woman in space, in 1963?","Valentina Tereshkova","Sally Ride","Mae Jemison","Svetlana Savitskaya"],
+[10,4,"Who were the first two people confirmed to reach the summit of Mount Everest, in 1953?","Edmund Hillary and Tenzing Norgay","George Mallory and Andrew Irvine","Reinhold Messner and Peter Habeler","Robert Peary and Matthew Henson"],
+[10,4,"Which animal was the first to orbit Earth, in 1957?","Laika the dog","A chimpanzee","A cat","A rabbit"],
+[10,5,"Who was the first American woman in space, in 1983?","Sally Ride","Mae Jemison","Christa McAuliffe","Eileen Collins"],
+[10,5,"Who made the first solo nonstop flight across the Atlantic, in 1927?","Charles Lindbergh","Amelia Earhart","Howard Hughes","Chuck Yeager"],
+[10,6,"Who was the first woman to become Prime Minister of the United Kingdom?","Margaret Thatcher","Theresa May","Queen Victoria","Indira Gandhi"],
+[10,6,"Who was the first Black woman in space, in 1992?","Mae Jemison","Sally Ride","Katherine Johnson","Valentina Tereshkova"],
+[10,7,"Who broke Major League Baseball's color barrier in 1947?","Jackie Robinson","Hank Aaron","Willie Mays","Jesse Owens"],
+[10,7,"Who was the first woman elected Vice President of the United States?","Kamala Harris","Hillary Clinton","Geraldine Ferraro","Sarah Palin"],
+[10,8,"Who was the first person to reach the South Pole, in 1911?","Roald Amundsen","Robert Falcon Scott","Ernest Shackleton","Edmund Hillary"],
+[10,8,"Who was the first person to run a mile in under four minutes, in 1954?","Roger Bannister","Jesse Owens","Carl Lewis","Steve Prefontaine"],
+[10,9,"Which country was the first to give women the right to vote in national elections, in 1893?","New Zealand","The United States","The United Kingdom","Finland"],
+[10,9,"Who was the first woman to win the Oscar for Best Director, in 2010?","Kathryn Bigelow","Jane Campion","Greta Gerwig","Sofia Coppola"],
+[10,10,"Who became the world's first female prime minister, in Sri Lanka in 1960?","Sirimavo Bandaranaike","Indira Gandhi","Golda Meir","Margaret Thatcher"],
+[10,10,"Who was the first Black president of South Africa, elected in 1994?","Nelson Mandela","F. W. de Klerk","Desmond Tutu","Thabo Mbeki"],
+/* 11 Presidents & World Leaders */
+[11,1,"Whose face is on the US one-dollar bill?","George Washington","Abraham Lincoln","Benjamin Franklin","Thomas Jefferson"],
+[11,1,"In which building does the US President live and work?","The White House","The Capitol","The Pentagon","Mount Vernon"],
+[11,2,"Which US president is pictured on the penny?","Abraham Lincoln","George Washington","Thomas Jefferson","Theodore Roosevelt"],
+[11,2,"How many years is a single term for the US President?","4","2","6","5"],
+[11,3,"Which president led the United States during the Civil War?","Abraham Lincoln","Andrew Jackson","Ulysses S. Grant","Theodore Roosevelt"],
+[11,3,"Which British Prime Minister led the UK for most of World War II?","Winston Churchill","Neville Chamberlain","Margaret Thatcher","Clement Attlee"],
+[11,4,"Which four presidents are carved into Mount Rushmore?","Washington, Jefferson, T. Roosevelt and Lincoln","Washington, Adams, Lincoln and Grant","Jefferson, Jackson, Lincoln and F. Roosevelt","Washington, Lincoln, Kennedy and Reagan"],
+[11,4,"Which US president was elected four times?","Franklin D. Roosevelt","Theodore Roosevelt","Dwight Eisenhower","Woodrow Wilson"],
+[11,5,"Who was the youngest person ever elected US president?","John F. Kennedy","Bill Clinton","Barack Obama","Theodore Roosevelt"],
+[11,5,"Which US president resigned from office in 1974?","Richard Nixon","Gerald Ford","Lyndon Johnson","Jimmy Carter"],
+[11,6,"Who was the last leader of the Soviet Union?","Mikhail Gorbachev","Boris Yeltsin","Nikita Khrushchev","Leonid Brezhnev"],
+[11,6,"Which US president served the shortest term, just 31 days in 1841?","William Henry Harrison","James Garfield","Zachary Taylor","Warren Harding"],
+[11,7,"Which French leader crowned himself Emperor in 1804?","Napoleon Bonaparte","Charles de Gaulle","Louis XIV","Robespierre"],
+[11,7,"Who led India's nonviolent independence movement against British rule?","Mahatma Gandhi","Jawaharlal Nehru","Subhas Chandra Bose","Muhammad Ali Jinnah"],
+[11,8,"Which German chancellor served for 16 years, from 2005 to 2021?","Angela Merkel","Gerhard Schr\u00f6der","Helmut Kohl","Olaf Scholz"],
+[11,8,"Which US president completed the Louisiana Purchase in 1803?","Thomas Jefferson","James Madison","John Adams","James Monroe"],
+[11,9,"Who was the first US president to be impeached?","Andrew Johnson","Richard Nixon","Bill Clinton","Andrew Jackson"],
+[11,9,"Which US president later served as Chief Justice of the Supreme Court?","William Howard Taft","Woodrow Wilson","Herbert Hoover","Calvin Coolidge"],
+[11,10,"Which British prime minister led the country during the 1956 Suez Crisis?","Anthony Eden","Harold Macmillan","Clement Attlee","Winston Churchill"],
+[11,10,"Which US president signed the Civil Rights Act of 1964?","Lyndon B. Johnson","John F. Kennedy","Richard Nixon","Dwight Eisenhower"],
+/* 12 Jewish Culture & Israel */
+[12,1,"Which Jewish holiday is also known as the Festival of Lights?","Hanukkah","Passover","Purim","Yom Kippur"],
+[12,1,"What is the Jewish day of rest called?","Shabbat","Purim","Rosh Hashanah","Passover"],
+[12,1,"Which Jewish holiday celebrates the Exodus from Egypt?","Passover","Hanukkah","Sukkot","Purim"],
+[12,2,"What spinning top is played with during Hanukkah?","A dreidel","A shofar","A menorah","A mezuzah"],
+[12,2,"What does \"Mazel tov\" mean?","Congratulations, good luck","Cheers","Welcome","Goodbye"],
+[12,2,"Which ring-shaped bread roll is a famous staple of Jewish delis in New York?","A bagel","A pretzel","A croissant","A baguette"],
+[12,3,"What flat unleavened bread is eaten during Passover?","Matzah","Challah","Pita","Rye"],
+[12,3,"What is the traditional braided bread eaten on Shabbat?","Challah","Rye","Babka","Sourdough"],
+[12,3,"What is the small round cap worn by many Jewish men called?","A kippah","A beret","A fez","A beanie"],
+[12,4,"What fried potato pancakes are traditionally eaten on Hanukkah?","Latkes","Knishes","Blintzes","Kugel"],
+[12,4,"What is the Jewish New Year called?","Rosh Hashanah","Yom Kippur","Sukkot","Shavuot"],
+[12,4,"How many candles are lit on the eighth night of Hanukkah, including the helper candle (shamash)?","9","8","7","10"],
+[12,5,"What ceremony marks a Jewish child's coming of age at 12 or 13?","A bar or bat mitzvah","A seder","A brit milah","A shiva"],
+[12,5,"In which city is the Knesset, Israel's parliament, located?","Jerusalem","Tel Aviv","Haifa","Eilat"],
+[12,5,"What is the name of the currency used in Israel?","The shekel","The dinar","The lira","The pound"],
+[12,6,"What is the ram's horn blown on Rosh Hashanah called?","A shofar","A bugle","A lur","A trumpet"],
+[12,6,"Which holiday is known as the Day of Atonement?","Yom Kippur","Rosh Hashanah","Sukkot","Shavuot"],
+[12,6,"In what year was the State of Israel established?","1948","1939","1956","1967"],
+[12,7,"Which spring holiday retells the story of Queen Esther and features hamantaschen?","Purim","Sukkot","Shavuot","Tu BiShvat"],
+[12,7,"Which sea, on Israel's border, is the lowest point on land on Earth?","The Dead Sea","The Sea of Galilee","The Red Sea","The Mediterranean"],
+[12,7,"Which five books make up the Torah?","Genesis, Exodus, Leviticus, Numbers, Deuteronomy","Genesis, Psalms, Proverbs, Job, Ruth","Exodus, Isaiah, Jeremiah, Daniel, Esther","Genesis, Joshua, Judges, Samuel, Kings"],
+[12,8,"On which holiday do families build and eat in a temporary booth called a sukkah?","Sukkot","Purim","Tu BiShvat","Shavuot"],
+[12,8,"How many letters are in the Hebrew alphabet?","22","26","24","18"],
+[12,8,"Who was Israel's first prime minister?","David Ben-Gurion","Golda Meir","Yitzhak Rabin","Menachem Begin"],
+[12,9,"Which woman served as Israel's prime minister from 1969 to 1974?","Golda Meir","Tzipi Livni","Shulamit Aloni","Dalia Itzik"],
+[12,9,"Which ancient hilltop fortress near the Dead Sea is famous for its last stand against Rome?","Masada","Megiddo","Acre","Caesarea"],
+[12,9,"Which Israeli city is known as the White City for its Bauhaus-style buildings?","Tel Aviv","Haifa","Netanya","Beersheba"],
+[12,9,"Which Dodgers pitcher famously sat out Game 1 of the 1965 World Series because it fell on Yom Kippur?","Sandy Koufax","Don Drysdale","Hank Greenberg","Jackie Robinson"],
+[12,10,"Which famous physicist was offered the presidency of Israel in 1952 but declined?","Albert Einstein","Niels Bohr","Robert Oppenheimer","Richard Feynman"],
+[12,10,"Who is credited with reviving Hebrew as an everyday spoken language in modern times?","Eliezer Ben-Yehuda","Theodor Herzl","Chaim Weizmann","Moses Mendelssohn"],
+[12,10,"The Western Wall in Jerusalem is a remnant of the wall around which ancient structure?","The Second Temple complex","King David's palace","The Tower of David","The fortress of Masada"]
+];
+/* Tiebreaker number questions: [question, answer] */
+const TB = [
+  ["In what year was the first iPhone released?",2007],
+  ["How many keys are on a standard piano?",88],
+  ["How many elements are on the periodic table?",118],
+  ["How many countries are members of the United Nations?",193],
+  ["In what year did the Titanic sink?",1912],
+  ["How many squares are on a chessboard?",64]
+];
+
+/* ===== Helpers ===== */
+const LADDER=[100,200,500,1000,2500,5000,10000,50000,250000,1000000], SAFE=[3,6], LET=['A','B','C','D'];
+const money=n=>'$'+n.toLocaleString('en-US');
+const guaranteed=c=>c>=7?10000:c>=4?1000:0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const KEY='hotseat-v1', UKEY='hotseat-used-v1';
+let used={}; try{used=JSON.parse(localStorage.getItem(UKEY))||{};}catch(e){}
+function saveUsed(){try{localStorage.setItem(UKEY,JSON.stringify(used));}catch(e){}}
+function isNY(){const d=new Date();return d.getMonth()===11&&d.getDate()>=29||(d.getMonth()===0&&d.getDate()===1);}
+function fresh(names){
+  return {screen:'setup',mode:'family',n:3,names:names||['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'],sound:true,countdown:isNY(),
+    teams:[],turn:0,cat:0,qs:[],r:0,correctCount:0,sel:-1,phase:'ask',hidden:[],ov:null,askEnd:false,askWalk:false,tb:null,tbWinner:null};
+}
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw){const sv=JSON.parse(raw);if(sv&&sv.screen&&sv.screen!=='setup'&&sv.teams&&sv.teams.length){S._saved=sv;}}}catch(e){}
+function save(){try{const c=Object.assign({},S);delete c._saved;localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}}
+
+/* ===== Sound ===== */
+let AC=null;
+function tone(f,d,type,v,when){
+  if(!S.sound)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}
+}
+const SND={
+  pick:()=>tone(520,.1,'triangle',.15),
+  lock:()=>{tone(170,.4,'sawtooth',.12);tone(130,.5,'sawtooth',.1,.15);},
+  right:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.18,i*.12)),
+  wrong:()=>{tone(220,.5,'sawtooth',.16);tone(150,.8,'sawtooth',.16,.25);},
+  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.2,i*.14)),
+  tick:()=>tone(880,.05,'square',.07),
+  end:()=>{tone(660,.2,'square',.12);tone(660,.2,'square',.12,.3);tone(660,.5,'square',.12,.6);}
+};
+
+/* ===== Wake lock + midnight countdown ===== */
+let wl=null;
+async function keepAwake(){try{if('wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.screen!=='setup')keepAwake();});
+function nextNY(){const n=new Date();return new Date(n.getFullYear()+1,0,1,0,0,0);}
+let NY=nextNY(),nyDone=0;
+function cdStr(){
+  if(!S.countdown)return '';
+  const now=Date.now();let ms=NY-now;
+  if(ms<=0){if(!nyDone)nyDone=now;if(now-nyDone<180000)return 'HAPPY NEW YEAR!';NY=nextNY();nyDone=0;ms=NY-now;}
+  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60,p=x=>String(x).padStart(2,'0');
+  return 'New Year in '+(d>0?d+'d ':'')+p(h)+':'+p(m)+':'+p(sec);
+}
+setInterval(()=>{const el=document.getElementById('cd');if(el){const t=cdStr();el.textContent=t;el.classList.toggle('nye',t==='HAPPY NEW YEAR!');}},1000);
+
+/* ===== Question picking ===== */
+function pool(cat,r){const p=[];Q.forEach((x,i)=>{if(x[0]===cat&&x[1]===r&&!(S.mode==='family'&&x[7]==='A'))p.push(i);});return p;}
+function pickQ(cat,r){
+  let p=pool(cat,r),tries=0;
+  while(!p.length&&tries<30){cat=Math.floor(Math.random()*CATS.length);p=pool(cat,r);tries++;}
+  let f=p.filter(i=>!used[i]);
+  if(!f.length){p.forEach(i=>delete used[i]);f=p;}
+  const id=f[Math.floor(Math.random()*f.length)];used[id]=1;saveUsed();return id;
+}
+function buildQs(cat){
+  const qs=[];
+  for(let r=1;r<=10;r++){const c=cat<0?Math.floor(Math.random()*CATS.length):cat;qs.push({id:pickQ(c,r),order:shuffle([0,1,2,3])});}
+  return qs;
+}
+function curQ(){const t=S.qs[S.r],x=Q[t.id];return{q:x[2],opts:t.order.map(o=>x[3+o]),correct:t.order.indexOf(0),cat:x[0]};}
+
+/* ===== Views ===== */
+function header(){
+  return `<div class="hdr"><a class="menu" href="index.html">&larr; Menu</a><div class="ttl">Million Dollar Hot Seat</div>
+  <div class="hr"><span id="cd" class="cd">${esc(cdStr())}</span><button class="mini" data-act="snd">${S.sound?'Sound on':'Sound off'}</button>${S.screen!=='setup'?'<button class="mini" data-act="end">End game</button>':''}</div></div>`;
+}
+function teamStrip(){
+  return '<div class="teams">'+S.teams.map((t,i)=>`<div class="tchip ${(S.screen==='pick'||S.screen==='play')&&i===S.turn?'on':''}"><span>${esc(t.name)}</span><b>${t.played?money(t.total):'\u2014'}</b></div>`).join('')+'</div>';
+}
+function toggle(k,label,desc){
+  return `<div class="tg"><div><b>${label}</b><div class="muted">${desc}</div></div><div class="sw ${S[k]?'on':''}" data-act="tog" data-k="${k}" role="switch" aria-checked="${!!S[k]}"></div></div>`;
+}
+function viewSetup(){
+  let h=header()+`<div class="center"><h1>Million Dollar Hot Seat</h1><p class="sub">Ten questions. Ten rungs. One million dollars.</p>`;
+  if(S._saved)h+=`<button class="btn gold big" data-act="resume">Resume saved game</button>`;
+  h+=`<div class="card"><h2>Game mode</h2><div class="seg"><button class="${S.mode==='family'?'on':''}" data-act="mode" data-v="family">Family</button><button class="${S.mode==='adults'?'on':''}" data-act="mode" data-v="adults">Adults (includes cocktails)</button></div>
+  <h2 style="margin-top:1em">Teams</h2><div class="seg">${[2,3,4,5,6].map(n=>`<button class="${S.n===n?'on':''}" data-act="n" data-v="${n}">${n}</button>`).join('')}</div>
+  <div class="names">${Array.from({length:S.n},(_, i)=>`<input type="text" maxlength="18" data-name="${i}" value="${esc(S.names[i])}" aria-label="Team ${i+1} name">`).join('')}</div></div>
+  <div class="card">${toggle('sound','Sound effects','Chimes, buzzers and a little fanfare.')}${toggle('countdown','Midnight countdown','Shows a New Year clock in the corner.')}</div>
+  <button class="btn gold big" data-act="start">Start game</button></div>`;
+  return h;
+}
+function viewPick(){
+  const t=S.teams[S.turn];
+  let h=header()+teamStrip()+`<div class="center"><h2 style="font-size:2em">${esc(t.name)}, you're in the hot seat!</h2><p class="sub">Pick your category</p><div class="cats">`;
+  CATS.forEach((c,i)=>{h+=`<button class="cat" data-act="cat" data-i="${i}"><span class="e">${c[1]}</span><span>${esc(c[0])}</span></button>`;});
+  h+=`<button class="cat rnd" data-act="cat" data-i="-1"><span class="e">\u{1F3B2}</span><span>Surprise me</span></button></div></div>`;
+  return h;
+}
+function ladderHTML(){
+  let h='<div class="ladder">';
+  for(let i=9;i>=0;i--){let c='rung';if(i===S.r)c+=' cur';else if(i<S.r)c+=' done';if(SAFE.includes(i))c+=' safe';h+=`<div class="${c}"><span>${i+1}</span><b>${money(LADDER[i])}</b></div>`;}
+  return h+'</div>';
+}
+function viewPlay(){
+  const t=S.teams[S.turn],c=curQ(),won=S.correctCount?LADDER[S.correctCount-1]:0,ll=t.ll;
+  const opts=c.opts.map((o,k)=>{let cls='ans';if(S.hidden.includes(k))cls+=' hide';
+    if(S.phase==='confirm'||S.phase==='locked'){if(S.sel===k)cls+=' sel';}
+    if(S.phase==='reveal'){if(k===c.correct)cls+=' right';else if(k===S.sel)cls+=' wrong';}
+    return `<button class="${cls}" data-act="ans" data-i="${k}" ${S.phase!=='ask'?'disabled':''}><b>${LET[k]}:</b><span>${esc(o)}</span></button>`;}).join('');
+  let bottom='';
+  if(S.phase==='ask'){
+    if(S.askWalk)bottom=`<div class="panel"><div class="big">Walk away with ${money(won)}?</div><div class="row"><button class="btn gold" data-act="walkyes">Yes, take the money</button><button class="btn" data-act="walkno">No, keep playing</button></div></div>`;
+    else bottom=`<div class="lifes"><button class="life" data-act="l50" ${ll.f?'disabled':''}>50:50</button><button class="life" data-act="laud" ${ll.a?'disabled':''}>Ask the Audience</button><button class="life" data-act="lfr" ${ll.p?'disabled':''}>Phone a Friend</button><button class="life" data-act="walk">Walk away (${money(won)})</button></div>`;
+  }else if(S.phase==='confirm'){
+    bottom=`<div class="panel"><div class="big">Is ${LET[S.sel]} your final answer?</div><div class="row"><button class="btn gold" data-act="yes">Final answer</button><button class="btn" data-act="no">Not yet</button></div></div>`;
+  }else if(S.phase==='locked'){
+    bottom=`<div class="panel"><div class="big">Locked in\u2026</div></div>`;
+  }else{
+    const ok=S.sel===c.correct;
+    bottom=ok?`<div class="panel good"><div class="big">Correct! ${money(LADDER[S.r])}</div><button class="btn gold" data-act="cont">${S.r<9?'Next question':'Claim the million!'}</button></div>`
+      :`<div class="panel bad"><div class="big">Sorry, the answer was ${LET[c.correct]}: ${esc(c.opts[c.correct])}</div><button class="btn gold" data-act="cont">See result</button></div>`;
+  }
+  let ov='';
+  if(S.ov&&S.ov.type==='aud'){
+    const vis=[0,1,2,3].filter(k=>!S.hidden.includes(k)),tot=vis.reduce((a,k)=>a+S.ov.counts[k],0);
+    ov=`<div class="ov"><div class="ovc"><h2>Ask the Audience</h2>`;
+    if(!S.ov.shown){
+      ov+=`<p>Everyone in the room: raise a hand for the answer you think is right! The host taps to count.</p><div class="cnts">${vis.map(k=>`<div class="cnt"><b>${LET[k]}</b><button data-act="ac" data-i="${k}" data-v="1">+</button><span>${S.ov.counts[k]}</span><button data-act="ac" data-i="${k}" data-v="-1">&minus;</button></div>`).join('')}</div>
+      <div class="row"><button class="btn gold" data-act="ashow" ${tot?'':'disabled'}>Show results</button><button class="btn" data-act="oclose">Cancel</button></div>`;
+    }else{
+      ov+=`<div class="bars">${vis.map(k=>{const p=tot?Math.round(S.ov.counts[k]/tot*100):0;return `<div class="bar"><b>${p}%</b><i style="height:${Math.max(2,p*.8)}%"></i><b>${LET[k]}</b></div>`;}).join('')}</div><button class="btn gold" data-act="oclose">Back to the question</button>`;
+    }
+    ov+=`</div></div>`;
+  }else if(S.ov&&S.ov.type==='fr'){
+    ov=`<div class="ov"><div class="ovc"><h2>Phone a Friend</h2><p>Pick a teammate to help. You have 30 seconds.</p><div class="ftime" id="ftime">${S.ov.t}</div>`+
+      (S.ov.run?'':`<div class="row"><button class="btn gold" data-act="fstart">Start the clock</button><button class="btn" data-act="oclose">Cancel</button></div>`)+
+      (S.ov.run&&S.ov.t<=0?`<button class="btn gold" data-act="oclose">Back to the question</button>`:'')+`</div></div>`;
+  }
+  const narrow=window.matchMedia&&window.matchMedia('(orientation:portrait)').matches;
+  return header()+teamStrip()+`<div class="stage"><div class="main"><div class="meta"><span>${esc(t.name)} \u00b7 ${CATS[c.cat][1]} ${esc(CATS[c.cat][0])}</span><span>Question <b>${S.r+1}</b> of 10 \u00b7 <b>${money(LADDER[S.r])}</b></span></div>
+  <div class="qbox">${esc(c.q)}</div><div class="answers">${opts}</div>${bottom}</div>${ladderHTML()}</div>${ov}`;
+}
+function viewResult(){
+  const t=S.teams[S.turn],last=S.turn>=S.teams.length-1;
+  const msg=t.how==='million'?['MILLIONAIRE!','\u{1F389}']:t.how==='walk'?['Walks away with','\u{1F4B0}']:['Leaves with','\u{1F4B5}'];
+  return header()+teamStrip()+`<div class="center"><h2>${esc(t.name)}</h2><p class="sub">${msg[0]}</p><div class="big-money">${money(t.total)}</div><div style="font-size:3em">${msg[1]}</div>
+  <button class="btn gold big" data-act="nextteam">${last?'See final standings':'Next team'}</button></div>`;
+}
+function ranked(){return S.teams.map((t,i)=>({i,name:t.name,total:t.total})).sort((a,b)=>b.total-a.total);}
+function viewFinal(){
+  const rk=ranked(),top=rk[0].total,tied=rk.filter(x=>x.total===top);
+  const med=['\u{1F947}','\u{1F948}','\u{1F949}'];
+  let h=header()+`<div class="center"><h1>Final standings</h1>`;
+  if(S.tbWinner!==null)h+=`<p class="sub">Showdown winner: <b style="color:var(--gold)">${esc(S.teams[S.tbWinner].name)}</b></p>`;
+  h+=`<div class="card">${rk.map((x,k)=>`<div class="lb"><div class="pos">${med[k]||(k+1)}</div><div class="nm">${esc(x.name)}</div><div class="sc">${money(x.total)}</div></div>`).join('')}</div><div class="row">`;
+  if(tied.length>1&&S.tbWinner===null)h+=`<button class="btn gold big" data-act="tbstart">Tie! Play the showdown</button>`;
+  h+=`<button class="btn big" data-act="again">Play again</button></div></div>`;
+  return h;
+}
+function viewTb(){
+  const T=S.tb;let h=header()+`<div class="center"><h2>Showdown</h2><p class="sub">Closest to the right number wins. No peeking!</p><div class="card"><div class="qbox" style="font-size:1.2em">${esc(TB[T.q][0])}</div>`;
+  h+=`<div class="names">${T.ids.map(i=>`<div><div style="margin-bottom:.3em;font-weight:700">${esc(S.teams[i].name)}</div><input type="number" inputmode="numeric" data-guess="${i}" value="${T.g[i]===undefined?'':T.g[i]}" ${T.rev?'disabled':''}></div>`).join('')}</div>`;
+  if(T.rev){
+    const ans=TB[T.q][1];h+=`<p style="margin-top:1em">Answer: <b style="color:var(--gold);font-size:1.4em">${ans}</b></p>`;
+    h+=T.win.length===1?`<p class="big-money" style="font-size:2em">${esc(S.teams[T.win[0]].name)} wins!</p>`:`<p>Still tied!</p>`;
+    h+=T.win.length===1?`<button class="btn gold big" data-act="tbdone">Back to standings</button>`:`<button class="btn gold big" data-act="tbnext">Another question</button>`;
+  }else h+=`<button class="btn gold big" style="margin-top:1em" data-act="tbreveal">Reveal answer</button>`;
+  return h+`</div></div>`;
+}
+function endConfirm(){
+  return S.askEnd?`<div class="ov"><div class="ovc"><h2>End this game?</h2><p>Scores will be lost.</p><div class="row"><button class="btn gold" data-act="endyes">Yes, end it</button><button class="btn" data-act="endno">Keep playing</button></div></div></div>`:'';
+}
+function render(scroll){
+  const v={setup:viewSetup,pick:viewPick,play:viewPlay,result:viewResult,final:viewFinal,tb:viewTb}[S.screen]();
+  document.getElementById('app').innerHTML=v+endConfirm();
+  if(S.screen!=='setup')save();
+  if(scroll!==false)window.scrollTo(0,0);
+  const el=document.getElementById('cd');if(el){el.classList.toggle('nye',el.textContent==='HAPPY NEW YEAR!');}
+}
+
+/* ===== Game flow ===== */
+let lockTimer=null,frTimer=null;
+function finishTurn(how,amount){const t=S.teams[S.turn];t.total=amount;t.how=how;t.played=true;S.screen='result';S.ov=null;S.askWalk=false;if(how==='million')SND.win();render();}
+function act(a,el){
+  const i=+el.dataset.i,v=el.dataset.v;
+  switch(a){
+    case 'snd':S.sound=!S.sound;render(false);return;
+    case 'tog':S[el.dataset.k]=!S[el.dataset.k];render(false);return;
+    case 'mode':S.mode=v;render(false);return;
+    case 'n':S.n=+v;render(false);return;
+    case 'resume':{const sv=S._saved;S=sv;delete S._saved;if(S.phase==='locked')S.phase='confirm';S.ov=null;S.askEnd=false;keepAwake();render();return;}
+    case 'start':
+      S.teams=S.names.slice(0,S.n).map((nm,k)=>({name:(nm||'').trim()||'Team '+(k+1),total:0,played:false,how:'',ll:{f:0,a:0,p:0}}));
+      S.turn=0;S.tbWinner=null;S.tb=null;S.screen='pick';keepAwake();SND.pick();render();return;
+    case 'cat':S.cat=i;S.qs=buildQs(i);S.r=0;S.correctCount=0;S.sel=-1;S.phase='ask';S.hidden=[];S.ov=null;S.askWalk=false;S.screen='play';SND.pick();render();return;
+    case 'ans':if(S.phase==='ask'){S.sel=i;S.phase='confirm';SND.pick();render(false);}return;
+    case 'no':S.sel=-1;S.phase='ask';render(false);return;
+    case 'yes':
+      S.phase='locked';SND.lock();render(false);
+      clearTimeout(lockTimer);lockTimer=setTimeout(()=>{if(S.phase==='locked'&&S.screen==='play'){S.phase='reveal';(S.sel===curQ().correct?SND.right:SND.wrong)();render(false);}},1900);return;
+    case 'cont':{
+      const ok=S.sel===curQ().correct;
+      if(ok){S.correctCount++;if(S.correctCount>=10){finishTurn('million',1000000);return;}S.r++;S.sel=-1;S.phase='ask';S.hidden=[];render(false);}
+      else finishTurn('wrong',guaranteed(S.correctCount));
+      return;}
+    case 'walk':S.askWalk=true;render(false);return;
+    case 'walkno':S.askWalk=false;render(false);return;
+    case 'walkyes':finishTurn('walk',S.correctCount?LADDER[S.correctCount-1]:0);return;
+    case 'l50':{if(S.teams[S.turn].ll.f||S.phase!=='ask')return;S.teams[S.turn].ll.f=1;const c=curQ(),wr=shuffle([0,1,2,3].filter(k=>k!==c.correct));S.hidden=wr.slice(0,2);SND.pick();render(false);return;}
+    case 'laud':if(S.teams[S.turn].ll.a||S.phase!=='ask')return;S.ov={type:'aud',counts:[0,0,0,0],shown:false};render(false);return;
+    case 'ac':S.ov.counts[i]=Math.max(0,S.ov.counts[i]+(+v));render(false);return;
+    case 'ashow':if(!S.ov.shown){S.ov.shown=true;S.teams[S.turn].ll.a=1;SND.pick();}render(false);return;
+    case 'lfr':if(S.teams[S.turn].ll.p||S.phase!=='ask')return;S.ov={type:'fr',t:30,run:false};render(false);return;
+    case 'fstart':
+      S.ov.run=true;S.teams[S.turn].ll.p=1;render(false);clearInterval(frTimer);
+      frTimer=setInterval(()=>{if(!S.ov||S.ov.type!=='fr'){clearInterval(frTimer);return;}S.ov.t--;const e=document.getElementById('ftime');if(e)e.textContent=Math.max(0,S.ov.t);
+        if(S.ov.t>0&&S.ov.t<=5)SND.tick();
+        if(S.ov.t<=0){clearInterval(frTimer);SND.end();render(false);}},1000);return;
+    case 'oclose':clearInterval(frTimer);S.ov=null;render(false);return;
+    case 'nextteam':if(S.turn<S.teams.length-1){S.turn++;S.screen='pick';}else S.screen='final';render();return;
+    case 'tbstart':{const top=ranked()[0].total;const ids=S.teams.map((t,k)=>k).filter(k=>S.teams[k].total===top);S.tb={ids,q:Math.floor(Math.random()*TB.length),g:{},rev:false,win:[]};S.screen='tb';render();return;}
+    case 'tbreveal':{
+      const T=S.tb,ans=TB[T.q][1];
+      const gs=T.ids.map(k=>({k,d:Math.abs((parseFloat(T.g[k]))-ans)})).map(x=>({k:x.k,d:isNaN(x.d)?Infinity:x.d}));
+      const best=Math.min.apply(null,gs.map(x=>x.d));T.win=gs.filter(x=>x.d===best).map(x=>x.k);if(best===Infinity)T.win=T.ids.slice();T.rev=true;render(false);return;}
+    case 'tbnext':{const T=S.tb;T.ids=T.win.slice();T.q=(T.q+1+Math.floor(Math.random()*(TB.length-1)))%TB.length;T.g={};T.rev=false;T.win=[];render(false);return;}
+    case 'tbdone':S.tbWinner=S.tb.win[0];S.screen='final';render();return;
+    case 'end':S.askEnd=true;render(false);return;
+    case 'endno':S.askEnd=false;render(false);return;
+    case 'endyes':case 'again':{const names=S.names,mode=S.mode,n=S.n,sound=S.sound,cd=S.countdown;try{localStorage.removeItem(KEY);}catch(e){}
+      clearTimeout(lockTimer);clearInterval(frTimer);S=fresh(names);S.mode=mode;S.n=n;S.sound=sound;S.countdown=cd;render();return;}
+  }
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled)act(el.dataset.act,el);});
+document.addEventListener('input',e=>{
+  const d=e.target.dataset;if(!d)return;
+  if(d.name!==undefined)S.names[+d.name]=e.target.value;
+  if(d.guess!==undefined&&S.tb)S.tb.g[+d.guess]=e.target.value;
+});
+render();
+</script>
+</body>
+</html>
