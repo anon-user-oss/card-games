@@ -2172,7 +2172,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     }
     Array.prototype.forEach.call(box.children, function (b) { var v = parseInt(b.dataset.v, 10); b.disabled = !betting || v > bank; b.setAttribute('aria-pressed', String(v === rlBet)); });
     var lastTot = 0; if (rl.last) for (var lk in rl.last) lastTot += rl.last[lk];
-    $('rUndo').disabled = !betting || !rl.stack.length; $('rClear').disabled = !betting || !rl.stack.length;
+    $('rUndo').disabled = !betting || !rl.stack.length; $('rClear').disabled = !betting || (!rl.stack.length && rl.hit < 0 && !rl.msg && !rl.big);
     $('rRepeat').disabled = !betting || tot > 0 || !lastTot || lastTot > bank;
     $('rDouble').disabled = !betting || tot === 0 || tot * 2 > bank;
     var go = $('rGo'); go.disabled = !betting || tot < MIN || tot > bank; go.textContent = rl.busy ? 'Spinning…' : tot > 0 ? 'Spin $' + fm(tot) : 'Place a bet';
@@ -2220,7 +2220,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
       var p = rl.stack.pop(); if (!p) return;
       rl.bets[p[0]] -= p[1]; if (rl.bets[p[0]] <= 0) delete rl.bets[p[0]]; rl.hit = -1; render();
     });
-    $('rClear').addEventListener('click', function () { if (rl.busy || (phase !== 'bet' && phase !== 'done')) return; rl.bets = {}; rl.stack = []; rl.hit = -1; render(); });
+    $('rClear').addEventListener('click', function () { if (rl.busy || (phase !== 'bet' && phase !== 'done')) return; rl.bets = {}; rl.stack = []; rl.hit = -1; rl.msg = ''; rl.cls = ''; rl.big = ''; rl.bigCls = ''; render(); });
     $('rDouble').addEventListener('click', function () {
       if (rl.busy || (phase !== 'bet' && phase !== 'done')) return;
       var t = rlTotal(); if (!t || t * 2 > bank) return;
