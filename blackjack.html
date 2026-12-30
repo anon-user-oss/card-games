@@ -455,7 +455,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
 .sharkrow[hidden] { display: none; }
 .fleebtn { min-height: 40px; border-radius: 12px; border: 2px solid #ff8f7f; background: rgba(255, 90, 70, 0.28); color: #ffd9d1; font-weight: 800; font-size: 0.85rem; }
 
-/* ---- Tables, stakes and the Roach Derby ---- */
+/* ---- Tables, stakes and the Frog Jump Derby ---- */
 .sharkrow { gap: 6px; }
 .sharkbtn, .paybtn, .fleebtn, .tablebtn { font-size: 0.8rem; padding-inline: 4px; }
 .tablebtn { grid-column: 2; min-height: 40px; border-radius: 12px; border: 2px solid #fff; background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 800; }
@@ -493,7 +493,12 @@ body::before { filter: brightness(var(--dimf, 1)); }
 @media (prefers-reduced-motion: no-preference) {
   .roach[data-mode="run"] .legs, .roach[data-mode="turbo"] .legs, .roach[data-mode="lost"] .legs { animation: scurry 0.12s infinite; }
   .roach[data-mode="flip"] .legs { animation: scurry 0.07s infinite; }
+  .roach[data-mode="run"] .hopper, .roach[data-mode="turbo"] .hopper, .roach[data-mode="lost"] .hopper { animation: hop 0.5s ease-in-out infinite; }
+  .roach[data-mode="turbo"] .hopper { animation-duration: 0.28s; }
+  .lanes > *:nth-child(2n) .hopper { animation-delay: -0.2s; }
+  .lanes > *:nth-child(3n) .hopper { animation-delay: -0.35s; }
 }
+@keyframes hop { 50% { transform: translateY(-7px); } }
 @keyframes scurry { 50% { transform: translateY(1.6px); } }
 .boot { position: absolute; top: 0; width: 26px; height: 100%; animation: bootdrop 0.32s ease-in both; pointer-events: none; }
 .boot svg { width: 100%; height: 100%; }
@@ -565,15 +570,15 @@ body::before { filter: brightness(var(--dimf, 1)); }
   </div>
 
   <section class="derby" id="derby" hidden>
-    <div class="dhead"><h2>Back Alley Roach Derby</h2><p class="dsub" id="dsub">Tap a bug to bet on it.</p></div>
+    <div class="dhead"><h2>Frog Jump Derby</h2><p class="dsub" id="dsub">Tap a frog to bet on it.</p></div>
     <div class="lanes" id="lanes"></div>
     <p class="ticker" id="ticker" role="status"></p>
     <p class="msg dmsg" id="dmsg"></p>
     <div class="betline"><span id="dlabel">Bet</span><button class="stakesbtn" id="stakesBtn2" hidden>Raise stakes</button><b id="dwager">$25</b></div>
     <div class="chips" id="dChips" role="group" aria-label="Bet size"></div>
-    <div class="sides"><button class="sidebtn" id="dProp" aria-pressed="false">Boot Stomp 3:1<span id="dPropAmt">$0</span></button><button class="sidebtn" id="dForm" type="button">Bet type<span id="dFormAmt">Win</span></button></div>
+    <div class="sides"><button class="sidebtn" id="dProp" aria-pressed="false">Pelican Snatch 3:1<span id="dPropAmt">$0</span></button><button class="sidebtn" id="dForm" type="button">Bet type<span id="dFormAmt">Win</span></button></div>
     <button class="sidebtn tipbtn" id="dTip" type="button">Pay the bookie for a tip<span id="dTipAmt"></span></button>
-    <button class="primary" id="dGo">Pick a bug</button>
+    <button class="primary" id="dGo">Pick a frog</button>
   </section>
 
   <section class="vp" id="vp" hidden>
@@ -1215,7 +1220,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var wsp = $('wisps'); wsp.style.opacity = room === 'high' || loans < 2 ? '0' : '1';
     Array.prototype.forEach.call(wsp.children, function (w, k) { w.style.display = k < loans ? '' : 'none'; });
     document.body.classList.toggle('hr', room === 'high');
-    $('title').textContent = game === 'derby' ? 'Roach Derby' : game === 'vp' ? 'Jacks or Better' : game === 'wheel' ? "Shark's Wheel" : game === 'plinko' ? 'Plinko' : game === 'bac' ? 'Baccarat' : game === 'rl' ? 'Roulette' : (room === 'high' ? 'High-Roller Blackjack' : 'Pocket Blackjack');
+    $('title').textContent = game === 'derby' ? 'Frog Derby' : game === 'vp' ? 'Jacks or Better' : game === 'wheel' ? "Shark's Wheel" : game === 'plinko' ? 'Plinko' : game === 'bac' ? 'Baccarat' : game === 'rl' ? 'Roulette' : (room === 'high' ? 'High-Roller Blackjack' : 'Pocket Blackjack');
   }
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -2268,7 +2273,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (phase !== 'bet' && phase !== 'done') return;
     var btns = [
       { label: 'Blackjack' + (game === 'bj' ? ' (here)' : ''), sub: 'Splits, side bets, loan sharks', go: false, disabled: game === 'bj', fn: function () { setGame('bj'); } },
-      { label: 'Back Alley Roach Derby' + (game === 'derby' ? ' (here)' : ''), sub: 'Bet on bugs. Boots may fall.', go: false, disabled: game === 'derby', fn: function () { setGame('derby'); } },
+      { label: 'Frog Jump Derby' + (game === 'derby' ? ' (here)' : ''), sub: 'Bet on frogs. Pelicans may swoop.', go: false, disabled: game === 'derby', fn: function () { setGame('derby'); } },
       { label: 'Jacks or Better' + (game === 'vp' ? ' (here)' : ''), sub: 'Video poker. Hold, draw, get paid.', go: false, disabled: game === 'vp', fn: function () { setGame('vp'); } },
       { label: "Shark's Wheel" + (game === 'wheel' ? ' (here)' : ''), sub: 'Spin for a 10x jackpot, with side bets', go: false, disabled: game === 'wheel', fn: function () { setGame('wheel'); } },
       { label: 'Baccarat' + (game === 'bac' ? ' (here)' : ''), sub: 'Bet on Player, Banker or Tie. Closest to 9 wins', go: false, disabled: game === 'bac', fn: function () { setGame('bac'); } },
@@ -2293,20 +2298,22 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (game === 'rl') renderRl();
   }
 
-  /* ---------- Back Alley Roach Derby ---------- */
+  /* ---------- Frog Jump Derby ---------- */
   var TRACK = 100, DT = 0.05, PLACES = 3, EVENT_P = 0.006, RTP = 0.95, STOMP_P = 0.25, STOMP_MULT = 4;
   var ROACHES = [
-    { name: 'Scuttles', color: '#c26a2e' }, { name: 'Crumbo', color: '#8a5a2b' }, { name: 'Kevin', color: '#6b4423' },
-    { name: 'Brenda', color: '#b0592d' }, { name: 'Greasy Gary', color: '#4a3319' }, { name: 'Lil\' Spaghetti', color: '#c79a45' }
+    { name: 'Hoppy', color: '#4caf50' }, { name: 'Croaksalot', color: '#2e8b3d' }, { name: 'Kevin', color: '#7cb342' },
+    { name: 'Brenda', color: '#2f9e8f' }, { name: 'Ribbit', color: '#9ccc3c' }, { name: 'Lil\' Tadpole', color: '#6aa84f' }
   ];
   var EVENTS = [['crumb', 0.28], ['nap', 0.12], ['lost', 0.2], ['flip', 0.12], ['turbo', 0.28]];
   var derby = { phase: 'bet', pick: -1, betType: 'win', prop: 0, form: [], multW: [], multP: [], R: null, stompAt: null, stomped: -1, timer: null, ticker: '', result: '', resultClass: '', built: false, lanes: [], sig: '', prevPhase: 'bet', raceNo: 0, win: -1, nextEv: '', seed: 0, truth: null, run: null, tipBug: -1, tipStreak: 0, tipBet: 0 };
 
-  function roachSvg(c) {
-    return '<svg viewBox="0 0 52 30" aria-hidden="true"><g class="legs" stroke="#150c05" stroke-width="1.7" stroke-linecap="round"><path d="M14 12 L7 4 M24 11 L21 2 M33 12 L39 4 M14 18 L7 26 M24 19 L21 28 M33 18 L39 26"/></g>' +
-      '<path d="M44 12 Q50 7 52 3 M44 17 Q50 22 52 27" stroke="#150c05" stroke-width="1.2" fill="none"/>' +
-      '<ellipse cx="24" cy="15" rx="17" ry="9" fill="' + c + '" stroke="#150c05" stroke-width="1.6"/><path d="M10 15 H38" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>' +
-      '<circle cx="42" cy="15" r="5.5" fill="#2a170a" stroke="#150c05" stroke-width="1.4"/><ellipse cx="22" cy="11" rx="8" ry="2.6" fill="rgba(255,255,255,.25)"/></svg>';
+  function roachSvg(c) {   /* a frog now; the old name stays so the race code is untouched */
+    return '<svg viewBox="0 0 52 30" aria-hidden="true"><g class="hopper"><g class="legs" stroke="#0e2a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20 Q3 17 3 26 L12 27 M31 22 Q26 28 35 28"/></g>' +
+      '<ellipse cx="22" cy="17" rx="16" ry="9" fill="' + c + '" stroke="#0e2a12" stroke-width="1.6"/><ellipse cx="22" cy="21" rx="10" ry="3.6" fill="rgba(255,255,220,.5)"/>' +
+      '<ellipse cx="40" cy="17" rx="9" ry="7" fill="' + c + '" stroke="#0e2a12" stroke-width="1.6"/>' +
+      '<circle cx="39" cy="9" r="4.2" fill="#fff" stroke="#0e2a12" stroke-width="1.3"/><circle cx="40.4" cy="9" r="1.8" fill="#111"/>' +
+      '<circle cx="46" cy="10" r="3.6" fill="#fff" stroke="#0e2a12" stroke-width="1.3"/><circle cx="47.2" cy="10" r="1.6" fill="#111"/>' +
+      '<path d="M41 20 Q46 24 50 19" stroke="#0e2a12" stroke-width="1.4" fill="none" stroke-linecap="round"/></g></svg>';
   }
   var rnd = Math.random;
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -2379,7 +2386,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     derby.multP = p.map(function (c) { return Math.max(1.2, Math.min(8, Math.round(RTP / (Math.max(c, 20) / n) * 10) / 10)); });
     derby.seed = Math.floor(Math.random() * 4294967296); derby.truth = presim(derby.seed); derby.tipBug = -1;
     derby.R = mkRace(derby.form); derby.stomped = -1; derby.win = -1; derby.phase = 'bet';
-    derby.ticker = 'Odds are posted. Pick your bug.'; derby.result = ''; derby.resultClass = '';
+    derby.ticker = 'Odds are posted. Pick your frog.'; derby.result = ''; derby.resultClass = '';
   }
   function buildLanes() {
     var box = $('lanes'); box.textContent = ''; derby.lanes = [];
@@ -2389,7 +2396,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
       row.querySelector('b').textContent = r.name;
       row.addEventListener('click', function () {
         if (derby.phase === 'run') return;
-        if (derby.phase === 'done') newRace();   /* tapping a bug after a race posts fresh odds first */
+        if (derby.phase === 'done') newRace();   /* tapping a frog after a race posts fresh odds first */
         derby.pick = i; render();
       });
       box.appendChild(row);
@@ -2426,9 +2433,9 @@ body::before { filter: brightness(var(--dimf, 1)); }
     });
     $('ticker').textContent = derby.ticker;
     var dm = $('dmsg'); dm.textContent = derby.result; dm.className = 'msg dmsg' + (derby.resultClass ? ' ' + derby.resultClass : '');
-    $('dsub').textContent = running ? 'They are off!' : (done ? 'Tap Next race, or tap a bug to post new odds.' : (derby.pick < 0 ? 'Tap a bug to bet on it.' : 'You picked ' + ROACHES[derby.pick].name + ': ' + oddsText(derby.pick) + '.'));
+    $('dsub').textContent = running ? 'They are off!' : (done ? 'Tap Next race, or tap a frog to post new odds.' : (derby.pick < 0 ? 'Tap a frog to bet on it.' : 'You picked ' + ROACHES[derby.pick].name + ': ' + oddsText(derby.pick) + '.'));
     $('dwager').textContent = '$' + fm(bet) + (derby.prop > 0 ? ' + $' + fm(derby.prop) : '');
-    $('dlabel').textContent = derby.prop > 0 ? 'Bet + stomp' : 'Bet';
+    $('dlabel').textContent = derby.prop > 0 ? 'Bet + snatch' : 'Bet';
     $('dTipAmt').textContent = derby.tipBug >= 0 ? 'Bought' : '$' + fm(tipFee());
     $('dFormAmt').textContent = derby.betType === 'place' ? 'Top 3' : 'Win';
     $('dForm').disabled = running; $('dTip').disabled = running;
@@ -2449,7 +2456,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var go = $('dGo'), kind = derby.betType === 'place' ? ' top 3' : '';
     if (running) { go.disabled = true; go.textContent = 'Racing…'; }
     else if (done) { go.disabled = false; go.textContent = 'Next race'; }
-    else if (derby.pick < 0) { go.disabled = true; go.textContent = 'Pick a bug'; }
+    else if (derby.pick < 0) { go.disabled = true; go.textContent = 'Pick a frog'; }
     else if (bank < bet + derby.prop || bank < MIN) { go.disabled = true; go.textContent = 'Not enough chips'; }
     else { go.disabled = false; go.textContent = 'Start race: $' + fm(bet) + ' on ' + ROACHES[derby.pick].name + kind; }
   }
@@ -2460,7 +2467,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (derby.phase === 'done') { derby.pick = -1; newRace(); render(); }
     if (derby.tipBug >= 0) { showModal('Slippery Sid', 'You already bought a tip for this race: ' + ROACHES[derby.tipBug].name + '. Sid does not give refunds.', [{ label: 'OK', fn: function () {} }], true, 'neutral'); return; }
     var fee = tipFee();
-    showModal('Slippery Sid, the bookie', 'Psst. For $' + fm(fee) + ' I whisper which bug wins this race. The race is fixed and my tip is never wrong. The price follows the bug\'s odds and your bet, and climbs if you buy back to back. You cannot raise your bet above its current size after paying. Bet the max chip on the fixed bug and I even bump the payout 25%. No refunds.',
+    showModal('Slippery Sid, the bookie', 'Psst. For $' + fm(fee) + ' I whisper which frog wins this race. The race is fixed and my tip is never wrong. The price follows the frog\'s odds and your bet, and climbs if you buy back to back. You cannot raise your bet above its current size after paying. Bet the max chip on the fixed bug and I even bump the payout 25%. No refunds.',
       [{ label: 'Buy the tip: $' + fm(fee), sub: bank >= fee + bet ? '' : 'You need $' + fm((fee + bet)) + ' to buy it and still bet.', disabled: bank < fee + bet, fn: function () { buyTip(fee); } },
        { label: 'No thanks', go: false, fn: function () {} }], true, 'neutral');
   }
@@ -2491,7 +2498,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   }
   function evText(i, ev) {
     var n = ROACHES[i].name;
-    return ev === 'crumb' ? n + ' stops for a crumb.' : ev === 'nap' ? n + ' takes a nap. Seriously.' : ev === 'lost' ? n + ' turns around, confused.' : ev === 'flip' ? n + ' flips onto its back!' : n + ' found spilled beer. TURBO!';
+    return ev === 'crumb' ? n + ' stops to eat a fly.' : ev === 'nap' ? n + ' naps on a lily pad. Seriously.' : ev === 'lost' ? n + ' hops the wrong way, confused.' : ev === 'flip' ? n + ' flips onto its back!' : n + ' ate a suspicious glowing mushroom. TURBO!';
   }
   function raceTick() {
     var R = derby.R;
@@ -2499,10 +2506,10 @@ body::before { filter: brightness(var(--dimf, 1)); }
     var i = stompPick(R, derby.run.st);
     if (i >= 0) {
       derby.stomped = i; R.mode[i] = 'out';
-      derby.ticker = 'A BOOT! ' + ROACHES[i].name + ' has been stomped.';
+      derby.ticker = 'A PELICAN! ' + ROACHES[i].name + ' was snatched mid-hop.';
       var trk = derby.lanes[i].trk, boot = document.createElement('span');
       boot.className = 'boot'; boot.style.left = (R.pos[i] * 0.76) + '%';
-      boot.innerHTML = '<svg viewBox="0 0 26 40" aria-hidden="true"><path d="M5 0 H17 V24 Q26 26 26 34 V40 H0 V6 Z" fill="#3b2a1a" stroke="#000" stroke-width="1.6"/><rect x="0" y="34" width="26" height="6" fill="#111"/></svg>';
+      boot.innerHTML = '<svg viewBox="0 0 26 40" aria-hidden="true"><rect x="7" y="0" width="12" height="12" fill="#fff" stroke="#000" stroke-width="1.4"/><circle cx="13" cy="12" r="7" fill="#fff" stroke="#000" stroke-width="1.4"/><circle cx="10" cy="11" r="1.5" fill="#111"/><path d="M9 17 L17 17 L14 40 L12 40 Z" fill="#f5a623" stroke="#000" stroke-width="1.2"/><ellipse cx="13" cy="27" rx="4.5" ry="9" fill="#f7b84a" stroke="#000" stroke-width="1.2"/></svg>';
       trk.appendChild(boot); setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 1100);
     }
     if (R.done) { finishRace(); return; }
@@ -2518,19 +2525,19 @@ body::before { filter: brightness(var(--dimf, 1)); }
     if (derby.betType === 'place') {
       got = place >= 0 && place < PLACES;
       if (got) { var wp = Math.floor(bet * derby.multP[derby.pick]); bank += wp; pays = wp - bet; derby.result = photo + ROACHES[derby.pick].name + ' finished ' + ordinal(place) + '! You win $' + fm(pays); derby.resultClass = 'win'; }
-      else { derby.result = (derby.pick === derby.stomped ? ROACHES[derby.pick].name + ' got stomped. ' : ROACHES[derby.pick].name + ' missed the top 3. ') + 'You lose $' + fm(bet); derby.resultClass = 'lose'; }
+      else { derby.result = (derby.pick === derby.stomped ? ROACHES[derby.pick].name + ' got snatched. ' : ROACHES[derby.pick].name + ' missed the top 3. ') + 'You lose $' + fm(bet); derby.resultClass = 'lose'; }
     } else if (derby.pick === W) {
       var win = Math.floor(bet * derby.multW[W] * ((derby.tipBug === W && bet === CHIPS[0]) ? TIP_BONUS : 1)); bank += win; pays = win - bet;
       derby.result = photo + name + ' wins! You win $' + fm(pays); derby.resultClass = 'win';
     } else if (derby.pick === derby.stomped) {
-      derby.result = name + ' wins, and ' + ROACHES[derby.pick].name + ' got stomped. You lose $' + fm(bet); derby.resultClass = 'lose';
+      derby.result = name + ' wins, and ' + ROACHES[derby.pick].name + ' got snatched. You lose $' + fm(bet); derby.resultClass = 'lose';
     } else {
       derby.result = photo + name + ' wins. You lose $' + fm(bet); derby.resultClass = 'lose';
     }
     parts.push(board);
     if (derby.prop > 0) {
-      if (derby.stomped >= 0) { bank += derby.prop * STOMP_MULT; parts.push('Boot Stomp paid $' + fm((derby.prop * (STOMP_MULT - 1)))); }
-      else parts.push('No boot fell. Stomp lost $' + fm(derby.prop));
+      if (derby.stomped >= 0) { bank += derby.prop * STOMP_MULT; parts.push('Pelican Snatch paid $' + fm((derby.prop * (STOMP_MULT - 1)))); }
+      else parts.push('No pelican showed up. Snatch lost $' + fm(derby.prop));
     }
     derby.ticker = parts.join(' \u00b7 ');
     if (bet + derby.prop > bank) { derby.prop = 0; }
