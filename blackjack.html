@@ -773,6 +773,12 @@ body::before { filter: brightness(var(--dimf, 1)); }
 (function () {
   var SUITS = ['♠', '♥', '♦', '♣'];
   function fm(n) { return Number(n).toLocaleString('en-US'); }
+  /* Short form for tight spots: $999,999 stays as is, then $1.25M, $351M, $2.5B, $1.2T. */
+  function fmShort(n) {
+    var a = Math.abs(n), u = a >= 1e12 ? [1e12, 'T'] : a >= 1e9 ? [1e9, 'B'] : a >= 1e6 ? [1e6, 'M'] : null;
+    if (!u) return fm(n);
+    return (n < 0 ? '-' : '') + String(parseFloat((a / u[0]).toFixed(2))) + u[1];
+  }
   var NAMES = { '♠': 'spades', '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs' };
   var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   var START = 500, MAX_HANDS = 4, STAKE = 100;
@@ -1418,7 +1424,7 @@ body::before { filter: brightness(var(--dimf, 1)); }
   function render() {
     lastAct = Date.now();
     fixStakes();
-    el.bank.textContent = '$' + fm(bank);
+    el.bank.textContent = '$' + fmShort(bank); el.bank.title = '$' + fm(bank); el.bank.setAttribute('aria-label', 'Chips: $' + fm(bank));
     renderDebt();
     var betting = phase === 'bet' || phase === 'done';
     if (betting) {
